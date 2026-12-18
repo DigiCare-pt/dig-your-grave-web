@@ -68,7 +68,7 @@ body {
 	flex-direction: row;
 	justify-content: center;
 	align-items: center;
-	gap: 16px;
+	gap: 12px;
 	padding: 8px;
 }
 
@@ -81,12 +81,11 @@ body {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	container-type: size;
 }
 
-/* Dark, recessed monitor housing around the game window. */
+/* Tightly framed monitor housing around the game window. */
 #canvas-frame {
-	--bezel: 7px;
+	--bezel: 3px;
 	position: relative;
 	width: 100%;
 	height: 100%;
@@ -96,14 +95,13 @@ body {
 	background:
 		linear-gradient(180deg, rgba(25, 38, 53, 0.95) 0%, rgba(8, 13, 19, 0.98) 55%, rgba(4, 7, 11, 1) 100%);
 	border: 1px solid rgba(143, 180, 210, 0.32);
-	border-radius: 12px;
+	border-radius: 8px;
 	box-shadow:
 		0 0 0 1px rgba(0, 0, 0, 0.92),
-		0 0 0 5px rgba(12, 19, 28, 0.96),
-		0 0 0 6px rgba(77, 113, 145, 0.42),
-		0 26px 60px rgba(0, 0, 0, 0.78),
-		0 0 46px rgba(255, 90, 42, 0.08),
-		inset 0 0 22px rgba(0, 0, 0, 0.9);
+		0 0 0 3px rgba(12, 19, 28, 0.96),
+		0 0 0 4px rgba(77, 113, 145, 0.34),
+		0 18px 44px rgba(0, 0, 0, 0.72),
+		inset 0 0 14px rgba(0, 0, 0, 0.85);
 	overflow: hidden;
 }
 
@@ -148,67 +146,34 @@ body {
 }
 
 /* ---------------------------------------------------------------- ad bays */
+/* Raw, full-bleed city shaft. The inner 160x600 box is reserved for ad tags. */
 .ad-bay {
 	display: none;
 	position: relative;
-	flex: 0 0 160px;
-	width: 160px;
-	height: 600px;
+	flex: 0 0 200px;
+	width: 200px;
+	height: min(88vh, 820px);
 	flex-shrink: 0;
-	max-height: 100%;
+	align-items: center;
+	justify-content: center;
 	border-radius: 8px;
 	background: url('./panel-city.jpg') center / cover no-repeat;
-	box-shadow:
-		0 16px 38px rgba(0, 0, 0, 0.62),
-		0 0 28px rgba(77, 113, 145, 0.12);
-}
-
-.ad-bay::before {
-	content: "";
-	position: absolute;
-	inset: 0;
-	z-index: 4;
-	pointer-events: none;
-	border: 2px solid var(--steel-500);
-	border-radius: 8px;
-	box-shadow:
-		inset 0 0 0 1px rgba(143, 180, 210, 0.16),
-		inset 0 0 30px rgba(0, 0, 0, 0.85),
-		inset 0 0 22px rgba(56, 189, 248, 0.10),
-		0 0 20px rgba(255, 90, 42, 0.06);
-	background:
-		radial-gradient(circle, #c6e2f7 0 1.4px, #557a99 1.6px 2.5px, transparent 3.1px) 0 7px / 26px 10px repeat-x,
-		radial-gradient(circle, #c6e2f7 0 1.4px, #557a99 1.6px 2.5px, transparent 3.1px) 0 calc(100% - 7px) / 26px 10px repeat-x;
-}
-
-.ad-bay::after {
-	content: "";
-	position: absolute;
-	inset: 2px;
-	z-index: 2;
-	pointer-events: none;
-	border-radius: 6px;
-	background:
-		repeating-linear-gradient(180deg, rgba(143, 180, 210, 0.07) 0 1px, transparent 1px 4px),
-		linear-gradient(rgba(9, 11, 20, 0.45), rgba(9, 11, 20, 0.45));
-	opacity: 1;
-	transition: opacity 0.3s ease;
-	animation: holo-drift 6s linear infinite;
-}
-
-.ad-bay.is-filled::after {
-	opacity: 0.35;
+	border: 1px solid rgba(143, 180, 210, 0.32);
+	box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+	overflow: hidden;
 }
 
 .ad-content {
-	position: absolute;
-	inset: 0;
-	z-index: 3;
+	position: relative;
+	z-index: 1;
+	width: 160px;
+	height: 600px;
+	max-height: 100%;
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	overflow: hidden;
-	border-radius: 6px;
+	border-radius: 4px;
 }
 
 .ad-fallback {
@@ -218,16 +183,16 @@ body {
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	gap: 10px;
-	padding: 46px 12px;
+	gap: 8px;
+	padding: 16px 10px;
 	text-align: center;
 	font-family: var(--font-mono);
 	text-transform: uppercase;
 	letter-spacing: 0.14em;
-	color: var(--text-dim);
-	text-shadow: 0 1px 7px rgba(0, 0, 0, 0.85);
-	background:
-		radial-gradient(ellipse at 50% 44%, rgba(9, 14, 22, 0.08), rgba(5, 8, 13, 0.36) 100%);
+	color: var(--text-main);
+	text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.85);
+	background: transparent;
+	border: 1px dashed rgba(232, 241, 248, 0.32);
 }
 
 .ad-fallback[hidden] {
@@ -238,42 +203,6 @@ body {
 	font-size: 9px;
 	letter-spacing: 0.2em;
 	color: var(--amber-300);
-	text-shadow: 0 0 10px rgba(255, 181, 46, 0.35);
-}
-
-.ad-fallback-mark {
-	position: relative;
-	width: 64px;
-	height: 64px;
-	display: grid;
-	place-items: center;
-	border: 1px dashed rgba(143, 180, 210, 0.45);
-	border-radius: 8px;
-	box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.6);
-	font-size: 11px;
-	font-weight: 700;
-	color: var(--steel-300);
-}
-
-.ad-fallback-mark::before,
-.ad-fallback-mark::after {
-	content: "";
-	position: absolute;
-	background: rgba(143, 180, 210, 0.28);
-}
-
-.ad-fallback-mark::before {
-	left: 50%;
-	top: 6px;
-	bottom: 6px;
-	width: 1px;
-}
-
-.ad-fallback-mark::after {
-	top: 50%;
-	left: 6px;
-	right: 6px;
-	height: 1px;
 }
 
 .ad-fallback-size {
@@ -297,57 +226,7 @@ body {
 	height: 6px;
 	border-radius: 50%;
 	background: var(--amber-500);
-	box-shadow: 0 0 8px rgba(255, 181, 46, 0.8);
 	animation: alert-pulse 2.4s ease-in-out infinite;
-}
-
-.ad-fallback-hint {
-	max-width: 122px;
-	font-size: 8px;
-	line-height: 1.7;
-	color: rgba(143, 166, 186, 0.75);
-}
-
-.bay-corner {
-	position: absolute;
-	width: 18px;
-	height: 18px;
-	z-index: 5;
-	pointer-events: none;
-	border: 0 solid var(--amber-300);
-	filter: drop-shadow(0 0 6px rgba(255, 181, 46, 0.45));
-}
-
-.bay-corner.tl {
-	top: -5px;
-	left: -5px;
-	border-top-width: 2px;
-	border-left-width: 2px;
-	border-top-left-radius: 4px;
-}
-
-.bay-corner.tr {
-	top: -5px;
-	right: -5px;
-	border-top-width: 2px;
-	border-right-width: 2px;
-	border-top-right-radius: 4px;
-}
-
-.bay-corner.bl {
-	bottom: -5px;
-	left: -5px;
-	border-bottom-width: 2px;
-	border-left-width: 2px;
-	border-bottom-left-radius: 4px;
-}
-
-.bay-corner.br {
-	bottom: -5px;
-	right: -5px;
-	border-bottom-width: 2px;
-	border-right-width: 2px;
-	border-bottom-right-radius: 4px;
 }
 
 /* ---------------------------------------------------------------- loading */
@@ -532,15 +411,6 @@ body {
 	}
 }
 
-@keyframes holo-drift {
-	0% {
-		background-position: 0 0, 0 0;
-	}
-	100% {
-		background-position: 0 24px, 0 0;
-	}
-}
-
 /* ---------------------------------------------------------------- responsive */
 @media (max-width: 1279.98px) {
 	.ad-bay {
@@ -548,21 +418,22 @@ body {
 	}
 }
 
-/* Desktop 3-column row: fixed 160x600 city ad rails and a fluid center stage. */
+/* Desktop 3-column row: full-height mirrored city shafts and a tight center stage. */
 @media (min-width: 1280px) {
 	#battle-layout {
-		gap: 16px;
+		gap: 12px;
 		justify-content: center;
-		padding: 16px 20px;
+		padding: 12px;
 		overflow: visible;
 	}
 
 	.ad-bay,
 	#ad-slot-left,
 	#ad-slot-right {
-		display: block;
-		width: 160px;
-		height: 600px;
+		display: flex;
+		width: 200px;
+		height: min(88vh, 820px);
+		max-height: 100%;
 		flex-shrink: 0;
 	}
 
@@ -578,15 +449,15 @@ body {
 	#game-stage {
 		flex: 1 1 0;
 		width: auto;
-		height: 100%;
+		height: min(88vh, 820px);
+		max-height: 100%;
 		min-width: 0;
 		min-height: 0;
 	}
 
 	#canvas-frame {
-		width: min(100cqw, calc(100cqh * 16 / 9));
-		height: auto;
-		aspect-ratio: 16 / 9;
+		width: 100%;
+		height: 100%;
 		max-width: 100%;
 		max-height: 100%;
 	}
@@ -612,10 +483,6 @@ body {
 		<div id="app-shell">
 			<main id="battle-layout">
 				<aside id="ad-slot-left" class="ad-bay is-empty" aria-label="Left advertisement bay">
-					<span class="bay-corner tl" aria-hidden="true"></span>
-					<span class="bay-corner tr" aria-hidden="true"></span>
-					<span class="bay-corner bl" aria-hidden="true"></span>
-					<span class="bay-corner br" aria-hidden="true"></span>
 					<div class="ad-content" id="ad-left-content">
 						<!--
 							FUTURE AD TAG (160x600) — LEFT BAY
@@ -626,10 +493,8 @@ body {
 						-->
 						<div class="ad-fallback" role="note">
 							<span class="ad-fallback-kicker">AD BAY // L-01</span>
-							<span class="ad-fallback-mark" aria-hidden="true">160</span>
 							<span class="ad-fallback-size">160 &times; 600</span>
-							<span class="ad-fallback-status">CHANNEL STANDBY</span>
-							<span class="ad-fallback-hint">Recessed terminal bay ready for a display feed</span>
+							<span class="ad-fallback-status">AD SLOT READY</span>
 						</div>
 					</div>
 				</aside>
@@ -643,10 +508,6 @@ body {
 				</section>
 
 				<aside id="ad-slot-right" class="ad-bay is-empty" aria-label="Right advertisement bay">
-					<span class="bay-corner tl" aria-hidden="true"></span>
-					<span class="bay-corner tr" aria-hidden="true"></span>
-					<span class="bay-corner bl" aria-hidden="true"></span>
-					<span class="bay-corner br" aria-hidden="true"></span>
 					<div class="ad-content" id="ad-right-content">
 						<!--
 							FUTURE AD TAG (160x600) — RIGHT BAY
@@ -657,10 +518,8 @@ body {
 						-->
 						<div class="ad-fallback" role="note">
 							<span class="ad-fallback-kicker">AD BAY // R-01</span>
-							<span class="ad-fallback-mark" aria-hidden="true">160</span>
 							<span class="ad-fallback-size">160 &times; 600</span>
-							<span class="ad-fallback-status">CHANNEL STANDBY</span>
-							<span class="ad-fallback-hint">Recessed terminal bay ready for a display feed</span>
+							<span class="ad-fallback-status">AD SLOT READY</span>
 						</div>
 					</div>
 				</aside>
