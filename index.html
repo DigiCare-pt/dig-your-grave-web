@@ -53,7 +53,8 @@ body {
 	width: 100%;
 	height: 100vh;
 	height: 100dvh;
-	min-height: 0;
+	min-height: 100vh;
+	min-height: 100dvh;
 }
 
 /* ---------------------------------------------------------------- layout */
@@ -62,8 +63,9 @@ body {
 	position: relative;
 	width: 100%;
 	height: 100%;
+	min-height: 100vh;
+	min-height: 100dvh;
 	min-width: 0;
-	min-height: 0;
 	display: flex;
 	flex-direction: row;
 	justify-content: center;
@@ -76,6 +78,7 @@ body {
 	flex: 1 1 0;
 	width: 100%;
 	height: 100%;
+	max-height: 100%;
 	min-width: 0;
 	min-height: 0;
 	display: flex;
@@ -137,6 +140,8 @@ body {
 	display: block;
 	width: 100%;
 	height: 100%;
+	object-fit: contain;
+	object-position: center;
 	border-radius: 4px;
 	background: #04070b;
 }
@@ -150,9 +155,11 @@ body {
 .ad-bay {
 	display: none;
 	position: relative;
-	flex: 0 0 200px;
-	width: 200px;
-	height: min(88vh, 820px);
+	flex: 0 0 clamp(220px, 18vw, 280px);
+	width: clamp(220px, 18vw, 280px);
+	height: 100%;
+	max-height: 100%;
+	min-height: 0;
 	flex-shrink: 0;
 	align-items: center;
 	justify-content: center;
@@ -418,12 +425,13 @@ body {
 	}
 }
 
-/* Desktop 3-column row: full-height mirrored city shafts and a tight center stage. */
+/* Desktop 3-column row: full-height city shafts and a tight center stage. */
 @media (min-width: 1280px) {
 	#battle-layout {
 		gap: 12px;
 		justify-content: center;
-		padding: 12px;
+		align-items: center;
+		padding: 0 12px;
 		overflow: visible;
 	}
 
@@ -431,25 +439,17 @@ body {
 	#ad-slot-left,
 	#ad-slot-right {
 		display: flex;
-		width: 200px;
-		height: min(88vh, 820px);
+		flex: 0 0 clamp(220px, 18vw, 280px);
+		width: clamp(220px, 18vw, 280px);
+		height: 100%;
 		max-height: 100%;
 		flex-shrink: 0;
-	}
-
-	/* Mirror the right facade around the arena while keeping ad content readable. */
-	#ad-slot-right {
-		transform: scaleX(-1);
-	}
-
-	#ad-slot-right > .ad-content {
-		transform: scaleX(-1);
 	}
 
 	#game-stage {
 		flex: 1 1 0;
 		width: auto;
-		height: min(88vh, 820px);
+		height: 100%;
 		max-height: 100%;
 		min-width: 0;
 		min-height: 0;
