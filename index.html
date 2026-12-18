@@ -64,16 +64,16 @@ body {
 	height: 100%;
 	min-width: 0;
 	min-height: 0;
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
+	display: flex;
+	flex-direction: row;
 	justify-content: center;
 	align-items: center;
-	gap: 0;
+	gap: 16px;
 	padding: 8px;
 }
 
 #game-stage {
-	grid-column: 1;
+	flex: 1 1 0;
 	width: 100%;
 	height: 100%;
 	min-width: 0;
@@ -151,15 +151,16 @@ body {
 .ad-bay {
 	display: none;
 	position: relative;
+	flex: 0 0 160px;
 	width: 160px;
 	height: 600px;
 	flex-shrink: 0;
 	max-height: 100%;
 	border-radius: 8px;
-	background:
-		radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.08), transparent 58%),
-		linear-gradient(180deg, rgba(23, 35, 49, 0.96), rgba(8, 13, 19, 0.98));
-	box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), 0 0 26px rgba(77, 113, 145, 0.10);
+	background: url('./panel-city.jpg') center / cover no-repeat;
+	box-shadow:
+		0 16px 38px rgba(0, 0, 0, 0.62),
+		0 0 28px rgba(77, 113, 145, 0.12);
 }
 
 .ad-bay::before {
@@ -188,21 +189,21 @@ body {
 	pointer-events: none;
 	border-radius: 6px;
 	background:
-		repeating-linear-gradient(180deg, rgba(143, 180, 210, 0.09) 0 1px, transparent 1px 4px),
-		radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.10), transparent 55%);
-	opacity: 0.85;
+		repeating-linear-gradient(180deg, rgba(143, 180, 210, 0.07) 0 1px, transparent 1px 4px),
+		linear-gradient(rgba(9, 11, 20, 0.45), rgba(9, 11, 20, 0.45));
+	opacity: 1;
 	transition: opacity 0.3s ease;
-	animation: holo-drift 5s linear infinite;
+	animation: holo-drift 6s linear infinite;
 }
 
 .ad-bay.is-filled::after {
-	opacity: 0.25;
+	opacity: 0.35;
 }
 
 .ad-content {
 	position: absolute;
 	inset: 0;
-	z-index: 1;
+	z-index: 3;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -224,9 +225,9 @@ body {
 	text-transform: uppercase;
 	letter-spacing: 0.14em;
 	color: var(--text-dim);
+	text-shadow: 0 1px 7px rgba(0, 0, 0, 0.85);
 	background:
-		radial-gradient(circle at 50% 44%, rgba(56, 189, 248, 0.10), transparent 60%),
-		linear-gradient(180deg, rgba(13, 21, 30, 0.55), rgba(6, 10, 15, 0.82));
+		radial-gradient(ellipse at 50% 44%, rgba(9, 14, 22, 0.08), rgba(5, 8, 13, 0.36) 100%);
 }
 
 .ad-fallback[hidden] {
@@ -547,35 +548,36 @@ body {
 	}
 }
 
-/* Desktop 3-column layout: fixed 160x600 ad rails and a fluid center stage. */
+/* Desktop 3-column row: fixed 160x600 city ad rails and a fluid center stage. */
 @media (min-width: 1280px) {
 	#battle-layout {
-		grid-template-columns: 160px minmax(0, 1fr) 160px;
 		gap: 16px;
 		justify-content: center;
 		padding: 16px 20px;
 		overflow: visible;
 	}
 
-	#ad-slot-left {
-		grid-column: 1;
+	.ad-bay,
+	#ad-slot-left,
+	#ad-slot-right {
 		display: block;
 		width: 160px;
 		height: 600px;
 		flex-shrink: 0;
 	}
 
+	/* Mirror the right facade around the arena while keeping ad content readable. */
 	#ad-slot-right {
-		grid-column: 3;
-		display: block;
-		width: 160px;
-		height: 600px;
-		flex-shrink: 0;
+		transform: scaleX(-1);
+	}
+
+	#ad-slot-right > .ad-content {
+		transform: scaleX(-1);
 	}
 
 	#game-stage {
-		grid-column: 2;
-		width: 100%;
+		flex: 1 1 0;
+		width: auto;
 		height: 100%;
 		min-width: 0;
 		min-height: 0;
