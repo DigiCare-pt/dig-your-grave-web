@@ -3,29 +3,492 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>Bomb Pit</title>
+		<title>BOMB RUN: SURVIVE THE DESCENT</title>
 		<style>
-html, body, #canvas {
+:root {
+	--slate-950: #070b10;
+	--slate-900: #0d141d;
+	--slate-850: #111b26;
+	--slate-800: #172331;
+	--slate-700: #223246;
+	--steel-900: #1a2a3a;
+	--steel-700: #2f4a63;
+	--steel-500: #4d7191;
+	--steel-300: #8fb4d2;
+	--amber-500: #ffb52e;
+	--amber-300: #ffd66b;
+	--alert-500: #ff5a2a;
+	--alert-700: #c22e1f;
+	--text-main: #e8f1f8;
+	--text-dim: #8fa6ba;
+	--font-ui: "Segoe UI", "Trebuchet MS", Arial, sans-serif;
+	--font-mono: "Consolas", "SFMono-Regular", Menlo, monospace;
+}
+
+*, *::before, *::after {
+	box-sizing: border-box;
+}
+
+html, body {
 	margin: 0;
 	padding: 0;
 	border: 0;
+	height: 100%;
 }
 
 body {
-	color: white;
-	background-color: black;
+	color: var(--text-main);
+	background:
+		radial-gradient(ellipse at 50% 115%, rgba(255, 90, 42, 0.16), transparent 55%),
+		radial-gradient(ellipse at 50% -10%, rgba(77, 113, 145, 0.22), transparent 58%),
+		repeating-linear-gradient(135deg, rgba(143, 180, 210, 0.025) 0 2px, transparent 2px 12px),
+		linear-gradient(180deg, #0b121b 0%, var(--slate-950) 100%);
 	overflow: hidden;
 	touch-action: none;
+	font-family: var(--font-ui);
+}
+
+#app-shell {
+	height: 100vh;
+	height: 100dvh;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+}
+
+/* ---------------------------------------------------------------- header */
+#top-bar {
+	position: relative;
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 14px 22px 12px;
+	background: linear-gradient(180deg, rgba(34, 50, 70, 0.98) 0%, rgba(15, 23, 33, 0.98) 55%, rgba(10, 16, 24, 0.98) 100%);
+	border-bottom: 2px solid var(--steel-500);
+	box-shadow:
+		0 2px 0 rgba(143, 180, 210, 0.18),
+		0 10px 28px rgba(0, 0, 0, 0.55),
+		0 12px 34px rgba(255, 90, 42, 0.10),
+		inset 0 1px 0 rgba(176, 214, 240, 0.16),
+		inset 0 -18px 30px rgba(0, 0, 0, 0.35);
+	z-index: 10;
+}
+
+#top-bar::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 4px;
+	height: 8px;
+	background-image: radial-gradient(circle, #c3def2 0 1.5px, #547896 1.7px 2.6px, rgba(0, 0, 0, 0.4) 3px, transparent 3.6px);
+	background-size: 26px 8px;
+	background-position: 13px center;
+	background-repeat: repeat-x;
+	opacity: 0.85;
+	pointer-events: none;
+}
+
+#top-bar::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: -2px;
+	height: 2px;
+	background: linear-gradient(90deg, transparent 0%, var(--amber-500) 18%, var(--alert-500) 50%, var(--amber-500) 82%, transparent 100%);
+	box-shadow: 0 0 12px rgba(255, 90, 42, 0.65);
+	opacity: 0.85;
+}
+
+.brand-emblem {
+	flex: 0 0 auto;
+	width: 46px;
+	height: 46px;
+	filter: drop-shadow(0 0 10px rgba(255, 90, 42, 0.28));
+}
+
+.brand-emblem svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+.brand-copy {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.brand-eyebrow {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	font-family: var(--font-mono);
+	font-size: 10px;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	color: #ff9a6b;
+	text-shadow: 0 0 10px rgba(255, 90, 42, 0.45);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.alert-pip {
+	flex: 0 0 auto;
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--alert-500);
+	box-shadow: 0 0 10px rgba(255, 90, 42, 0.9);
+	animation: alert-pulse 2.2s ease-in-out infinite;
+}
+
+.brand-title {
+	margin: 0;
+	display: flex;
+	align-items: baseline;
+	flex-wrap: wrap;
+	gap: 0.2em;
+	font-size: clamp(18px, 2.1vw, 28px);
+	line-height: 1;
+	font-weight: 800;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.brand-title-main {
+	color: #f2f8fd;
+	text-shadow: 0 0 14px rgba(143, 180, 210, 0.35), 0 2px 0 rgba(0, 0, 0, 0.65);
+}
+
+.brand-colon {
+	color: var(--amber-500);
+	text-shadow: 0 0 10px rgba(255, 181, 46, 0.65);
+}
+
+.brand-title-sub {
+	font-size: 0.62em;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	color: var(--amber-300);
+	text-shadow: 0 0 12px rgba(255, 90, 42, 0.45);
+}
+
+.brand-readout {
+	margin-left: auto;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex: 0 0 auto;
+}
+
+.readout-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 5px 9px;
+	border: 1px solid rgba(77, 113, 145, 0.8);
+	border-radius: 4px;
+	background: linear-gradient(180deg, rgba(13, 20, 29, 0.9), rgba(7, 11, 16, 0.9));
+	box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(143, 180, 210, 0.08);
+	font-family: var(--font-mono);
+	font-size: 9px;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--text-dim);
+	white-space: nowrap;
+}
+
+.readout-chip b {
+	color: var(--amber-300);
+	font-weight: 700;
+}
+
+.readout-alert {
+	border-color: rgba(255, 90, 42, 0.55);
+	box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.65), 0 0 12px rgba(255, 90, 42, 0.18);
+}
+
+.readout-alert b {
+	color: #ff8a5c;
+}
+
+/* ---------------------------------------------------------------- layout */
+#battle-layout {
+	position: relative;
+	flex: 1 1 auto;
+	min-height: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 18px;
+	padding: 14px 22px 20px;
+}
+
+#game-stage {
+	flex: 1 1 auto;
+	min-width: 0;
+	height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+#canvas-frame {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	max-width: 100%;
+	max-height: 100%;
+	background: #05090e;
+	border: 2px solid var(--steel-500);
+	border-radius: 10px;
+	box-shadow:
+		0 0 0 1px rgba(143, 180, 210, 0.16),
+		0 0 0 4px rgba(13, 20, 29, 0.9),
+		0 0 0 5px rgba(77, 113, 145, 0.45),
+		0 18px 42px rgba(0, 0, 0, 0.65),
+		0 0 34px rgba(255, 90, 42, 0.10),
+		inset 0 0 28px rgba(0, 0, 0, 0.8);
+	overflow: hidden;
+}
+
+#canvas-frame::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	pointer-events: none;
+	border-radius: 8px;
+	box-shadow: inset 0 0 0 1px rgba(255, 214, 107, 0.10), inset 0 0 30px rgba(0, 0, 0, 0.55);
+	background:
+		linear-gradient(var(--amber-500), var(--amber-500)) 0 0 / 18px 2px no-repeat,
+		linear-gradient(var(--amber-500), var(--amber-500)) 0 0 / 2px 18px no-repeat,
+		linear-gradient(var(--amber-500), var(--amber-500)) 100% 0 / 18px 2px no-repeat,
+		linear-gradient(var(--amber-500), var(--amber-500)) 100% 0 / 2px 18px no-repeat,
+		linear-gradient(var(--steel-300), var(--steel-300)) 0 100% / 18px 2px no-repeat,
+		linear-gradient(var(--steel-300), var(--steel-300)) 0 100% / 2px 18px no-repeat,
+		linear-gradient(var(--steel-300), var(--steel-300)) 100% 100% / 18px 2px no-repeat,
+		linear-gradient(var(--steel-300), var(--steel-300)) 100% 100% / 2px 18px no-repeat;
+	opacity: 0.7;
 }
 
 #canvas {
 	display: block;
+	width: 100%;
+	height: 100%;
+	background: #070b10;
 }
 
 #canvas:focus {
 	outline: none;
 }
 
+/* ---------------------------------------------------------------- ad bays */
+.ad-bay {
+	position: relative;
+	flex: 0 0 160px;
+	width: 160px;
+	height: 600px;
+	max-height: 100%;
+	border-radius: 8px;
+	background:
+		radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.08), transparent 58%),
+		linear-gradient(180deg, rgba(23, 35, 49, 0.96), rgba(8, 13, 19, 0.98));
+	box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), 0 0 26px rgba(77, 113, 145, 0.10);
+}
+
+.ad-bay::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 4;
+	pointer-events: none;
+	border: 2px solid var(--steel-500);
+	border-radius: 8px;
+	box-shadow:
+		inset 0 0 0 1px rgba(143, 180, 210, 0.16),
+		inset 0 0 30px rgba(0, 0, 0, 0.85),
+		inset 0 0 22px rgba(56, 189, 248, 0.10),
+		0 0 20px rgba(255, 90, 42, 0.06);
+	background:
+		radial-gradient(circle, #c6e2f7 0 1.4px, #557a99 1.6px 2.5px, transparent 3.1px) 0 7px / 26px 10px repeat-x,
+		radial-gradient(circle, #c6e2f7 0 1.4px, #557a99 1.6px 2.5px, transparent 3.1px) 0 calc(100% - 7px) / 26px 10px repeat-x;
+}
+
+.ad-bay::after {
+	content: "";
+	position: absolute;
+	inset: 2px;
+	z-index: 2;
+	pointer-events: none;
+	border-radius: 6px;
+	background:
+		repeating-linear-gradient(180deg, rgba(143, 180, 210, 0.09) 0 1px, transparent 1px 4px),
+		radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.10), transparent 55%);
+	opacity: 0.85;
+	transition: opacity 0.3s ease;
+}
+
+.ad-bay.is-filled::after {
+	opacity: 0.25;
+}
+
+.ad-content {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	border-radius: 6px;
+}
+
+.ad-fallback {
+	width: 100%;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	padding: 46px 12px;
+	text-align: center;
+	font-family: var(--font-mono);
+	text-transform: uppercase;
+	letter-spacing: 0.14em;
+	color: var(--text-dim);
+	background:
+		radial-gradient(circle at 50% 44%, rgba(56, 189, 248, 0.10), transparent 60%),
+		linear-gradient(180deg, rgba(13, 21, 30, 0.55), rgba(6, 10, 15, 0.82));
+}
+
+.ad-fallback[hidden] {
+	display: none;
+}
+
+.ad-fallback-kicker {
+	font-size: 9px;
+	letter-spacing: 0.2em;
+	color: var(--amber-300);
+	text-shadow: 0 0 10px rgba(255, 181, 46, 0.35);
+}
+
+.ad-fallback-mark {
+	position: relative;
+	width: 64px;
+	height: 64px;
+	display: grid;
+	place-items: center;
+	border: 1px dashed rgba(143, 180, 210, 0.45);
+	border-radius: 8px;
+	box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.6);
+	font-size: 11px;
+	font-weight: 700;
+	color: var(--steel-300);
+}
+
+.ad-fallback-mark::before,
+.ad-fallback-mark::after {
+	content: "";
+	position: absolute;
+	background: rgba(143, 180, 210, 0.28);
+}
+
+.ad-fallback-mark::before {
+	left: 50%;
+	top: 6px;
+	bottom: 6px;
+	width: 1px;
+}
+
+.ad-fallback-mark::after {
+	top: 50%;
+	left: 6px;
+	right: 6px;
+	height: 1px;
+}
+
+.ad-fallback-size {
+	font-size: 15px;
+	font-weight: 700;
+	letter-spacing: 0.18em;
+	color: var(--text-main);
+}
+
+.ad-fallback-status {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 9px;
+	color: var(--text-dim);
+}
+
+.ad-fallback-status::before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: var(--amber-500);
+	box-shadow: 0 0 8px rgba(255, 181, 46, 0.8);
+	animation: alert-pulse 2.4s ease-in-out infinite;
+}
+
+.ad-fallback-hint {
+	max-width: 122px;
+	font-size: 8px;
+	line-height: 1.7;
+	color: rgba(143, 166, 186, 0.75);
+}
+
+.bay-corner {
+	position: absolute;
+	width: 18px;
+	height: 18px;
+	z-index: 5;
+	pointer-events: none;
+	border: 0 solid var(--amber-300);
+	filter: drop-shadow(0 0 6px rgba(255, 181, 46, 0.45));
+}
+
+.bay-corner.tl {
+	top: -5px;
+	left: -5px;
+	border-top-width: 2px;
+	border-left-width: 2px;
+	border-top-left-radius: 4px;
+}
+
+.bay-corner.tr {
+	top: -5px;
+	right: -5px;
+	border-top-width: 2px;
+	border-right-width: 2px;
+	border-top-right-radius: 4px;
+}
+
+.bay-corner.bl {
+	bottom: -5px;
+	left: -5px;
+	border-bottom-width: 2px;
+	border-left-width: 2px;
+	border-bottom-left-radius: 4px;
+}
+
+.bay-corner.br {
+	bottom: -5px;
+	right: -5px;
+	border-bottom-width: 2px;
+	border-right-width: 2px;
+	border-bottom-right-radius: 4px;
+}
+
+/* ---------------------------------------------------------------- loading */
 #status, #status-splash, #status-progress {
 	position: absolute;
 	left: 0;
@@ -38,7 +501,11 @@ body {
 }
 
 #status {
-	background-color: #171224;
+	z-index: 100;
+	background:
+		radial-gradient(ellipse at 50% 110%, rgba(255, 90, 42, 0.22), transparent 55%),
+		radial-gradient(ellipse at 50% -10%, rgba(77, 113, 145, 0.25), transparent 58%),
+		linear-gradient(180deg, #0d141d 0%, var(--slate-950) 100%);
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
@@ -70,6 +537,55 @@ body {
 	image-rendering: pixelated;
 }
 
+#status-brand {
+	position: absolute;
+	top: 5%;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 3;
+	width: max-content;
+	max-width: calc(100% - 32px);
+	padding: 10px 22px;
+	text-align: center;
+	pointer-events: none;
+	border: 1px solid rgba(77, 113, 145, 0.8);
+	border-radius: 8px;
+	background: linear-gradient(180deg, rgba(13, 20, 29, 0.84), rgba(7, 11, 16, 0.74));
+	box-shadow:
+		inset 0 0 0 1px rgba(143, 180, 210, 0.12),
+		0 8px 26px rgba(0, 0, 0, 0.55),
+		0 0 26px rgba(255, 90, 42, 0.14);
+	backdrop-filter: blur(2px);
+}
+
+.status-brand-kicker {
+	display: block;
+	margin-bottom: 4px;
+	font-family: var(--font-mono);
+	font-size: 9px;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+	color: #ff9a6b;
+	text-shadow: 0 0 10px rgba(255, 90, 42, 0.45);
+}
+
+.status-brand-title {
+	display: block;
+	font-size: clamp(16px, 2.4vw, 28px);
+	font-weight: 800;
+	letter-spacing: 0.07em;
+	line-height: 1.15;
+	text-transform: uppercase;
+	color: var(--text-main);
+	text-shadow: 0 0 14px rgba(143, 180, 210, 0.35), 0 2px 0 rgba(0, 0, 0, 0.65);
+}
+
+.status-brand-title em {
+	font-style: normal;
+	color: var(--amber-300);
+	text-shadow: 0 0 12px rgba(255, 90, 42, 0.45);
+}
+
 #status-progress, #status-notice {
 	display: none;
 }
@@ -77,55 +593,213 @@ body {
 #status-progress {
 	bottom: 10%;
 	width: 50%;
-	height: 16px;
+	height: 18px;
 	margin: 0 auto;
 	-webkit-appearance: none;
 	appearance: none;
-	border: 1px solid rgba(255, 210, 100, 0.55);
-	border-radius: 999px;
-	background-color: rgba(12, 8, 20, 0.78);
-	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+	border: 1px solid rgba(255, 181, 46, 0.65);
+	border-radius: 5px;
+	background-color: rgba(7, 11, 16, 0.86);
+	box-shadow: 0 0 16px rgba(255, 90, 42, 0.22), 0 2px 10px rgba(0, 0, 0, 0.55), inset 0 0 12px rgba(0, 0, 0, 0.65);
 	overflow: hidden;
-	z-index: 1;
+	z-index: 2;
 }
 
 #status-progress::-webkit-progress-bar {
-	border-radius: 999px;
-	background-color: rgba(12, 8, 20, 0.78);
+	border-radius: 4px;
+	background-color: rgba(7, 11, 16, 0.86);
 }
 
 #status-progress::-webkit-progress-value {
-	border-radius: 999px;
-	background: linear-gradient(90deg, #fff3a6 0%, #ffd84a 35%, #f5b400 70%, #c97900 100%);
+	border-radius: 4px;
+	background: linear-gradient(90deg, #ffe6a3 0%, var(--amber-300) 30%, var(--amber-500) 65%, #e07a12 100%);
 }
 
 #status-progress::-moz-progress-bar {
-	border-radius: 999px;
-	background: linear-gradient(90deg, #fff3a6 0%, #ffd84a 35%, #f5b400 70%, #c97900 100%);
+	border-radius: 4px;
+	background: linear-gradient(90deg, #ffe6a3 0%, var(--amber-300) 30%, var(--amber-500) 65%, #e07a12 100%);
 }
 
 #status-notice {
-	background-color: #5b3943;
-	border-radius: 0.5rem;
-	border: 1px solid #9b3943;
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
+	position: relative;
+	z-index: 2;
+	background-color: #1a1216;
+	border-radius: 6px;
+	border: 1px solid var(--alert-700);
+	color: #f2e4dc;
+	font-family: var(--font-ui);
+	line-height: 1.4;
 	margin: 0 2rem;
 	overflow: hidden;
 	padding: 1rem;
 	text-align: center;
-	z-index: 1;
+	box-shadow: 0 0 24px rgba(255, 90, 42, 0.16), inset 0 0 18px rgba(0, 0, 0, 0.55);
+}
+
+@keyframes alert-pulse {
+	0%, 100% {
+		opacity: 1;
+	}
+	50% {
+		opacity: 0.45;
+	}
+}
+
+@keyframes holo-drift {
+	0% {
+		background-position: 0 0, 0 0;
+	}
+	100% {
+		background-position: 0 24px, 0 0;
+	}
+}
+
+.ad-bay::after {
+	animation: holo-drift 5s linear infinite;
+}
+
+/* ---------------------------------------------------------------- responsive */
+@media (max-width: 1199.98px) {
+	.ad-bay {
+		display: none;
+	}
+
+	#battle-layout {
+		gap: 0;
+		padding: 8px 10px 10px;
+	}
+
+	#game-stage {
+		width: 100%;
+	}
+
+	#canvas-frame {
+		border-radius: 8px;
+	}
+}
+
+@media (max-width: 760px) {
+	#top-bar {
+		gap: 10px;
+		padding: 12px 12px 10px;
+	}
+
+	.brand-emblem {
+		width: 38px;
+		height: 38px;
+	}
+
+	.brand-readout {
+		display: none;
+	}
+
+	.brand-title {
+		font-size: 16px;
+		gap: 0.12em;
+	}
+
+	.brand-eyebrow {
+		font-size: 8px;
+		letter-spacing: 0.12em;
+	}
+
+	.brand-title-sub {
+		letter-spacing: 0.08em;
+	}
+
+	#battle-layout {
+		padding: 6px;
+	}
+
+	#status-brand {
+		padding: 8px 14px;
+	}
 }
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
-<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-
+		
 	</head>
 	<body>
-		<canvas id="canvas">
-			Your browser does not support the canvas tag.
-		</canvas>
+		<div id="app-shell">
+			<header id="top-bar">
+				<div class="brand-emblem" aria-hidden="true">
+					<svg viewBox="0 0 64 64" role="img" aria-hidden="true">
+						<rect x="2" y="2" width="60" height="60" rx="12" fill="#0c141d" stroke="#4d7191" stroke-width="2"/>
+						<circle cx="30" cy="39" r="15" fill="#16212d" stroke="#8fb4d2" stroke-width="2"/>
+						<circle cx="25" cy="34" r="4" fill="#36536d" opacity="0.8"/>
+						<path d="M38 26 C42 19 48 20 50 13" fill="none" stroke="#ffd66b" stroke-width="3" stroke-linecap="round"/>
+						<circle cx="50" cy="12" r="4" fill="#ff5a2a"/>
+						<circle cx="50" cy="12" r="7" fill="none" stroke="#ff5a2a" stroke-opacity="0.4" stroke-width="2"/>
+					</svg>
+				</div>
+				<div class="brand-copy">
+					<div class="brand-eyebrow"><span class="alert-pip"></span> Industrial descent protocol // live feed</div>
+					<h1 class="brand-title">
+						<span class="brand-title-main">BOMB RUN</span><span class="brand-colon">:</span>
+						<span class="brand-title-sub">SURVIVE THE DESCENT</span>
+					</h1>
+				</div>
+				<div class="brand-readout" aria-hidden="true">
+					<span class="readout-chip">DEPTH <b>&infin;</b></span>
+					<span class="readout-chip readout-alert">ALERT <b>ACTIVE</b></span>
+				</div>
+			</header>
+
+			<main id="battle-layout">
+				<aside id="ad-slot-left" class="ad-bay is-empty" aria-label="Left advertisement bay">
+					<span class="bay-corner tl" aria-hidden="true"></span>
+					<span class="bay-corner tr" aria-hidden="true"></span>
+					<span class="bay-corner bl" aria-hidden="true"></span>
+					<span class="bay-corner br" aria-hidden="true"></span>
+					<div class="ad-content" id="ad-left-content">
+						<!--
+							FUTURE AD TAG (160x600) — LEFT BAY
+							Drop the ad network's script or iframe into this container, e.g.:
+							<script async src="https://your-ad-network.example/tag.js"></script>
+							<div id="ad-left-creative" style="width:160px;height:600px;"></div>
+							The fallback below hides automatically once a real creative appears.
+						-->
+						<div class="ad-fallback" role="note">
+							<span class="ad-fallback-kicker">AD BAY // L-01</span>
+							<span class="ad-fallback-mark" aria-hidden="true">160</span>
+							<span class="ad-fallback-size">160 &times; 600</span>
+							<span class="ad-fallback-status">CHANNEL STANDBY</span>
+							<span class="ad-fallback-hint">Recessed terminal bay ready for a display feed</span>
+						</div>
+					</div>
+				</aside>
+
+				<section id="game-stage" aria-label="Game viewport">
+					<div id="canvas-frame">
+						<canvas id="canvas">
+							Your browser does not support the canvas tag.
+						</canvas>
+					</div>
+				</section>
+
+				<aside id="ad-slot-right" class="ad-bay is-empty" aria-label="Right advertisement bay">
+					<span class="bay-corner tl" aria-hidden="true"></span>
+					<span class="bay-corner tr" aria-hidden="true"></span>
+					<span class="bay-corner bl" aria-hidden="true"></span>
+					<span class="bay-corner br" aria-hidden="true"></span>
+					<div class="ad-content" id="ad-right-content">
+						<!--
+							FUTURE AD TAG (160x600) — RIGHT BAY
+							Drop the ad network's script or iframe into this container, e.g.:
+							<script async src="https://your-ad-network.example/tag.js"></script>
+							<div id="ad-right-creative" style="width:160px;height:600px;"></div>
+							The fallback below hides automatically once a real creative appears.
+						-->
+						<div class="ad-fallback" role="note">
+							<span class="ad-fallback-kicker">AD BAY // R-01</span>
+							<span class="ad-fallback-mark" aria-hidden="true">160</span>
+							<span class="ad-fallback-size">160 &times; 600</span>
+							<span class="ad-fallback-status">CHANNEL STANDBY</span>
+							<span class="ad-fallback-hint">Recessed terminal bay ready for a display feed</span>
+						</div>
+					</div>
+				</aside>
+			</main>
+		</div>
 
 		<noscript>
 			Your browser does not support JavaScript.
@@ -133,15 +807,119 @@ body {
 
 		<div id="status">
 			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
+			<div id="status-brand" aria-hidden="true">
+				<span class="status-brand-kicker">Industrial descent protocol</span>
+				<span class="status-brand-title">BOMB RUN: <em>SURVIVE THE DESCENT</em></span>
+			</div>
 			<progress id="status-progress"></progress>
 			<div id="status-notice"></div>
 		</div>
 
 		<script src="index.js"></script>
 		<script>
+// Keep the tab title branded after the engine applies the project name.
+(function () {
+	const brandTitle = 'BOMB RUN: SURVIVE THE DESCENT';
+	const title = document.querySelector('title');
+	if (!title || typeof MutationObserver === 'undefined') {
+		return;
+	}
+	let syncing = false;
+	new MutationObserver(function () {
+		if (syncing || document.title === brandTitle) {
+			return;
+		}
+		syncing = true;
+		document.title = brandTitle;
+		syncing = false;
+	}).observe(title, { childList: true, characterData: true, subtree: true });
+}());
+
 const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":60952996,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
+// The wrapper frames the game between ad bays, so keep CSS in charge of the
+// displayed canvas box and feed Godot the exact buffer size instead.
+GODOT_CONFIG.canvasResizePolicy = 0;
 const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const canvas = document.getElementById('canvas');
+	const frame = document.getElementById('canvas-frame');
+	if (!canvas || !frame) {
+		return;
+	}
+	function fitCanvas() {
+		const rect = canvas.getBoundingClientRect();
+		const dpr = Math.min(window.devicePixelRatio || 1, 2);
+		const width = Math.max(1, Math.round(rect.width * dpr));
+		const height = Math.max(1, Math.round(rect.height * dpr));
+		if (canvas.width !== width || canvas.height !== height) {
+			canvas.width = width;
+			canvas.height = height;
+		}
+	}
+	fitCanvas();
+	window.addEventListener('resize', fitCanvas);
+	window.addEventListener('orientationchange', fitCanvas);
+	if (typeof ResizeObserver !== 'undefined') {
+		new ResizeObserver(fitCanvas).observe(frame);
+	}
+}());
+
+(function () {
+	const slots = [
+		document.getElementById('ad-slot-left'),
+		document.getElementById('ad-slot-right'),
+	];
+	function isFilled(node) {
+		if (node.matches('img, iframe, video, canvas, ins, object, embed')) {
+			return true;
+		}
+		if (node.querySelector('img, iframe, video, canvas, ins, object, embed') !== null) {
+			return true;
+		}
+		if ((node.textContent || '').trim().length > 0) {
+			return true;
+		}
+		const background = window.getComputedStyle(node).backgroundImage;
+		return background && background !== 'none';
+	}
+	function refreshSlot(slot) {
+		if (!slot) {
+			return;
+		}
+		const content = slot.querySelector('.ad-content');
+		const fallback = slot.querySelector('.ad-fallback');
+		if (!content || !fallback) {
+			return;
+		}
+		const creatives = Array.from(content.children).filter((node) => node !== fallback
+			&& !['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE'].includes(node.tagName));
+		const filled = creatives.some(isFilled);
+		if (slot.classList.contains('is-filled') === filled) {
+			return;
+		}
+		fallback.hidden = filled;
+		slot.classList.toggle('is-empty', !filled);
+		slot.classList.toggle('is-filled', filled);
+	}
+	slots.forEach((slot) => {
+		if (!slot) {
+			return;
+		}
+		const content = slot.querySelector('.ad-content');
+		refreshSlot(slot);
+		if (content && typeof MutationObserver !== 'undefined') {
+			new MutationObserver(() => refreshSlot(slot)).observe(content, {
+				childList: true,
+				subtree: true,
+				attributes: true,
+				attributeFilter: ['style', 'class', 'hidden'],
+			});
+		}
+	});
+	window.addEventListener('load', () => slots.forEach(refreshSlot));
+}());
 
 (function () {
 	const statusOverlay = document.getElementById('status');
@@ -245,4 +1023,3 @@ const engine = new Engine(GODOT_CONFIG);
 		</script>
 	</body>
 </html>
-
