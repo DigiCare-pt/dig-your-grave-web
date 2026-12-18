@@ -92,6 +92,7 @@ body {
 	position: relative;
 	width: 100%;
 	height: 100%;
+	min-width: 0;
 	max-width: 100%;
 	max-height: 100%;
 	padding: var(--bezel);
@@ -150,9 +151,12 @@ body {
 	outline: none;
 }
 
-/* ---------------------------------------------------------------- ad bays */
-/* Raw, full-bleed city shaft. The inner 160x600 box is reserved for ad tags. */
-.ad-bay {
+/* ---------------------------------------------------------------- city bays */
+/*
+ * Raw, full-bleed city shafts. The outer .city-bay wrappers own all layout
+ * sizing and art, so hiding or collapsing the inner ad slot cannot affect them.
+ */
+.city-bay {
 	display: none;
 	position: relative;
 	flex: 0 0 clamp(220px, 18vw, 280px);
@@ -170,12 +174,28 @@ body {
 	overflow: hidden;
 }
 
-.ad-content {
-	position: relative;
+/* Inner 160x600 slot, centred independently of the outer bay's flex layout. */
+.ad-slot {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
 	z-index: 1;
 	width: 160px;
 	height: 600px;
+	max-width: 100%;
 	max-height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	border-radius: 4px;
+}
+
+.ad-content {
+	position: relative;
+	width: 100%;
+	height: 100%;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -420,7 +440,9 @@ body {
 
 /* ---------------------------------------------------------------- responsive */
 @media (max-width: 1279.98px) {
-	.ad-bay {
+	.city-bay,
+	#city-bay-left,
+	#city-bay-right {
 		display: none;
 	}
 }
@@ -435,9 +457,9 @@ body {
 		overflow: visible;
 	}
 
-	.ad-bay,
-	#ad-slot-left,
-	#ad-slot-right {
+	.city-bay,
+	#city-bay-left,
+	#city-bay-right {
 		display: flex;
 		flex: 0 0 clamp(220px, 18vw, 280px);
 		width: clamp(220px, 18vw, 280px);
@@ -458,6 +480,7 @@ body {
 	#canvas-frame {
 		width: 100%;
 		height: 100%;
+		min-width: 0;
 		max-width: 100%;
 		max-height: 100%;
 	}
@@ -482,19 +505,21 @@ body {
 	<body>
 		<div id="app-shell">
 			<main id="battle-layout">
-				<aside id="ad-slot-left" class="ad-bay is-empty" aria-label="Left advertisement bay">
-					<div class="ad-content" id="ad-left-content">
-						<!--
-							FUTURE AD TAG (160x600) — LEFT BAY
-							Drop the ad network's script or iframe into this container, e.g.:
-							<script async src="https://your-ad-network.example/tag.js"></script>
-							<div id="ad-left-creative" style="width:160px;height:600px;"></div>
-							The fallback below hides automatically once a real creative appears.
-						-->
-						<div class="ad-fallback" role="note">
-							<span class="ad-fallback-kicker">AD BAY // L-01</span>
-							<span class="ad-fallback-size">160 &times; 600</span>
-							<span class="ad-fallback-status">AD SLOT READY</span>
+				<aside id="city-bay-left" class="city-bay city-bay-left" aria-label="Left city facade bay">
+					<div id="ad-slot-left" class="ad-slot is-empty" aria-label="Left advertisement slot">
+						<div class="ad-content" id="ad-left-content">
+							<!--
+								FUTURE AD TAG (160x600) — LEFT BAY
+								Drop the ad network's script or iframe into this container, e.g.:
+								<script async src="https://your-ad-network.example/tag.js"></script>
+								<div id="ad-left-creative" style="width:160px;height:600px;"></div>
+								The fallback below hides automatically once a real creative appears.
+							-->
+							<div class="ad-fallback" role="note">
+								<span class="ad-fallback-kicker">AD BAY // L-01</span>
+								<span class="ad-fallback-size">160 &times; 600</span>
+								<span class="ad-fallback-status">AD SLOT READY</span>
+							</div>
 						</div>
 					</div>
 				</aside>
@@ -507,19 +532,21 @@ body {
 					</div>
 				</section>
 
-				<aside id="ad-slot-right" class="ad-bay is-empty" aria-label="Right advertisement bay">
-					<div class="ad-content" id="ad-right-content">
-						<!--
-							FUTURE AD TAG (160x600) — RIGHT BAY
-							Drop the ad network's script or iframe into this container, e.g.:
-							<script async src="https://your-ad-network.example/tag.js"></script>
-							<div id="ad-right-creative" style="width:160px;height:600px;"></div>
-							The fallback below hides automatically once a real creative appears.
-						-->
-						<div class="ad-fallback" role="note">
-							<span class="ad-fallback-kicker">AD BAY // R-01</span>
-							<span class="ad-fallback-size">160 &times; 600</span>
-							<span class="ad-fallback-status">AD SLOT READY</span>
+				<aside id="city-bay-right" class="city-bay city-bay-right" aria-label="Right city facade bay">
+					<div id="ad-slot-right" class="ad-slot is-empty" aria-label="Right advertisement slot">
+						<div class="ad-content" id="ad-right-content">
+							<!--
+								FUTURE AD TAG (160x600) — RIGHT BAY
+								Drop the ad network's script or iframe into this container, e.g.:
+								<script async src="https://your-ad-network.example/tag.js"></script>
+								<div id="ad-right-creative" style="width:160px;height:600px;"></div>
+								The fallback below hides automatically once a real creative appears.
+							-->
+							<div class="ad-fallback" role="note">
+								<span class="ad-fallback-kicker">AD BAY // R-01</span>
+								<span class="ad-fallback-size">160 &times; 600</span>
+								<span class="ad-fallback-status">AD SLOT READY</span>
+							</div>
 						</div>
 					</div>
 				</aside>
@@ -592,6 +619,8 @@ const engine = new Engine(GODOT_CONFIG);
 }());
 
 (function () {
+	// These inner slots live inside the neutral .city-bay wrappers, so ad
+	// blockers can hide or collapse them without affecting the facade layout.
 	const slots = [
 		document.getElementById('ad-slot-left'),
 		document.getElementById('ad-slot-right'),
