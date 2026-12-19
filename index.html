@@ -40,10 +40,10 @@ html, body {
 body {
 	color: var(--text-main);
 	background:
-		radial-gradient(ellipse at 50% 112%, rgba(255, 110, 46, 0.13), transparent 52%),
-		radial-gradient(ellipse at 50% -14%, rgba(77, 113, 145, 0.24), transparent 56%),
-		repeating-linear-gradient(135deg, rgba(143, 180, 210, 0.022) 0 2px, transparent 2px 12px),
-		linear-gradient(180deg, #0a111a 0%, var(--slate-950) 100%);
+		radial-gradient(ellipse at 50% 112%, rgba(255, 120, 56, 0.12), transparent 52%),
+		radial-gradient(ellipse at 50% -14%, rgba(58, 33, 22, 0.55), transparent 56%),
+		repeating-linear-gradient(135deg, rgba(255, 214, 180, 0.022) 0 2px, transparent 2px 12px),
+		linear-gradient(180deg, #2b1810 0%, #140b07 100%);
 	overflow: hidden;
 	touch-action: none;
 	font-family: var(--font-ui);
@@ -97,15 +97,15 @@ body {
 	max-height: 100%;
 	padding: var(--bezel);
 	background:
-		linear-gradient(180deg, rgba(25, 38, 53, 0.95) 0%, rgba(8, 13, 19, 0.98) 55%, rgba(4, 7, 11, 1) 100%);
-	border: 1px solid rgba(143, 180, 210, 0.32);
+		linear-gradient(180deg, #3a2116 0%, #2b1810 55%, #140b07 100%);
+	border: 1px solid #2b1810;
 	border-radius: 8px;
 	box-shadow:
-		0 0 0 1px rgba(0, 0, 0, 0.92),
-		0 0 0 3px rgba(12, 19, 28, 0.96),
-		0 0 0 4px rgba(77, 113, 145, 0.34),
-		0 18px 44px rgba(0, 0, 0, 0.72),
-		inset 0 0 14px rgba(0, 0, 0, 0.85);
+		0 0 0 1px #140b07,
+		0 0 0 3px #2b1810,
+		0 0 0 4px #3a2116,
+		0 18px 44px rgba(20, 11, 7, 0.72),
+		inset 0 0 14px rgba(20, 11, 7, 0.9);
 	overflow: hidden;
 }
 
@@ -118,9 +118,9 @@ body {
 	pointer-events: none;
 	border-radius: 5px;
 	background:
-		repeating-linear-gradient(180deg, rgba(190, 224, 250, 0.025) 0 1px, transparent 1px 4px),
-		linear-gradient(118deg, rgba(190, 224, 250, 0.06) 0%, rgba(190, 224, 250, 0.018) 16%, transparent 33%),
-		linear-gradient(180deg, rgba(190, 224, 250, 0.025), transparent 14%);
+		repeating-linear-gradient(180deg, rgba(255, 228, 202, 0.025) 0 1px, transparent 1px 4px),
+		linear-gradient(118deg, rgba(255, 228, 202, 0.06) 0%, rgba(255, 228, 202, 0.018) 16%, transparent 33%),
+		linear-gradient(180deg, rgba(255, 228, 202, 0.025), transparent 14%);
 }
 
 /* Inner vignette that recesses the display into the housing. */
@@ -132,9 +132,9 @@ body {
 	pointer-events: none;
 	border-radius: 5px;
 	box-shadow:
-		inset 0 0 34px 8px rgba(0, 0, 0, 0.52),
-		inset 0 0 0 1px rgba(143, 180, 210, 0.10);
-	background: radial-gradient(ellipse at 50% 46%, transparent 52%, rgba(2, 5, 9, 0.42) 100%);
+		inset 0 0 34px 8px rgba(20, 11, 7, 0.52),
+		inset 0 0 0 1px #3a2116;
+	background: radial-gradient(ellipse at 50% 46%, transparent 52%, rgba(20, 11, 7, 0.42) 100%);
 }
 
 #canvas {
@@ -144,11 +144,13 @@ body {
 	object-fit: contain;
 	object-position: center;
 	border-radius: 4px;
-	background: #04070b;
+	background: #140b07;
 }
 
-#canvas:focus {
+#canvas:focus,
+#canvas:focus-visible {
 	outline: none;
+	box-shadow: none;
 }
 
 /* ---------------------------------------------------------------- city bays */
@@ -169,8 +171,8 @@ body {
 	justify-content: center;
 	border-radius: 8px;
 	background: url('./panel-earth.jpg') center / cover no-repeat;
-	border: 1px solid rgba(143, 180, 210, 0.32);
-	box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+	border: 1px solid #3a2116;
+	box-shadow: 0 18px 44px rgba(20, 11, 7, 0.65);
 	overflow: hidden;
 }
 
