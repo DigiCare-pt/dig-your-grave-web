@@ -159,21 +159,27 @@ body {
  * it cannot affect the framed layout.
  */
 .city-bay {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: clamp(280px, 22vw, 400px);
+	height: 100dvh;
+	pointer-events: none;
+	z-index: 10;
 	display: none;
-	position: relative;
-	flex: 0 0 clamp(280px, 20vw, 380px);
-	width: clamp(280px, 20vw, 380px);
-	height: 100%;
-	max-height: 100%;
-	min-height: 0;
-	flex-shrink: 0;
-	align-items: center;
-	justify-content: center;
 	border-radius: 0;
 	background: var(--espresso);
 	border: none;
 	box-shadow: none;
 	overflow: hidden;
+}
+
+.city-bay-left {
+	left: 0;
+}
+
+.city-bay-right {
+	right: 0;
 }
 
 .panel-art {
@@ -415,12 +421,7 @@ body {
 	.city-bay,
 	#city-bay-left,
 	#city-bay-right {
-		display: flex;
-		flex: 0 0 clamp(280px, 20vw, 380px);
-		width: clamp(280px, 20vw, 380px);
-		height: 100%;
-		max-height: 100%;
-		flex-shrink: 0;
+		display: block;
 	}
 
 	#game-stage {
