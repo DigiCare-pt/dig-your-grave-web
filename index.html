@@ -155,8 +155,9 @@ body {
 
 /* ---------------------------------------------------------------- city bays */
 /*
- * Raw, full-bleed earthy shafts. The outer .city-bay wrappers own all layout
- * sizing and art, so hiding or collapsing the inner ad slot cannot affect them.
+ * Framed side-panel artwork. The outer .city-bay wrappers own all layout
+ * sizing; the inner ad slot stays inset over the art, so hiding or collapsing
+ * it cannot affect the framed layout.
  */
 .city-bay {
 	display: none;
@@ -170,10 +171,25 @@ body {
 	align-items: center;
 	justify-content: center;
 	border-radius: 8px;
-	background: url('./panel-earth.jpg') center / cover no-repeat;
+	background: #6e4f38;
 	border: 1px solid #a17d5e;
 	box-shadow: 0 18px 44px rgba(110, 79, 56, 0.65);
 	overflow: hidden;
+}
+
+.panel-art {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+.city-bay-left .panel-art {
+	object-position: 0% 35%;
+}
+
+.city-bay-right .panel-art {
+	object-position: 100% 35%;
 }
 
 /* Inner 160x600 slot, centred independently of the outer bay's flex layout. */
@@ -438,6 +454,7 @@ body {
 		<div id="app-shell">
 			<main id="battle-layout">
 				<aside id="city-bay-left" class="city-bay city-bay-left" aria-label="Left city facade bay">
+					<img class="panel-art" src="./panel-left.jpg" alt="">
 					<div id="ad-slot-left" class="ad-slot is-empty" aria-label="Left advertisement slot">
 						<div class="ad-content" id="ad-left-content">
 							<!--
@@ -465,6 +482,7 @@ body {
 				</section>
 
 				<aside id="city-bay-right" class="city-bay city-bay-right" aria-label="Right city facade bay">
+					<img class="panel-art" src="./panel-right.jpg" alt="">
 					<div id="ad-slot-right" class="ad-slot is-empty" aria-label="Right advertisement slot">
 						<div class="ad-content" id="ad-right-content">
 							<!--
