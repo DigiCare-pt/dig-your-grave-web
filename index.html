@@ -23,6 +23,7 @@
 	--text-dim: #8fa6ba;
 	--font-ui: "Segoe UI", "Trebuchet MS", Arial, sans-serif;
 	--font-mono: "Consolas", "SFMono-Regular", Menlo, monospace;
+	--espresso: #24140c;
 }
 
 *, *::before, *::after {
@@ -41,9 +42,7 @@ body {
 	color: var(--text-main);
 	background:
 		radial-gradient(ellipse at 50% 112%, rgba(255, 120, 56, 0.12), transparent 52%),
-		radial-gradient(ellipse at 50% -14%, rgba(161, 125, 94, 0.55), transparent 56%),
-		repeating-linear-gradient(135deg, rgba(255, 214, 180, 0.022) 0 2px, transparent 2px 12px),
-		linear-gradient(180deg, #8f6b4f 0%, #6e4f38 100%);
+		linear-gradient(180deg, #24140c 0%, #140a05 100%);
 	overflow: hidden;
 	touch-action: none;
 	font-family: var(--font-ui);
@@ -70,8 +69,8 @@ body {
 	flex-direction: row;
 	justify-content: center;
 	align-items: center;
-	gap: 12px;
-	padding: 8px;
+	gap: 0;
+	padding: 0;
 }
 
 #game-stage {
@@ -170,10 +169,10 @@ body {
 	flex-shrink: 0;
 	align-items: center;
 	justify-content: center;
-	border-radius: 8px;
-	background: #6e4f38;
-	border: 1px solid #a17d5e;
-	box-shadow: 0 18px 44px rgba(110, 79, 56, 0.65);
+	border-radius: 0;
+	background: var(--espresso);
+	border: none;
+	box-shadow: none;
 	overflow: hidden;
 }
 
@@ -185,11 +184,13 @@ body {
 }
 
 .city-bay-left .panel-art {
-	object-position: 0% 35%;
+	object-fit: contain;
+	object-position: 0% 50%;
 }
 
 .city-bay-right .panel-art {
-	object-position: 100% 35%;
+	object-fit: cover;
+	object-position: 100% 50%;
 }
 
 /* Inner 160x600 slot, centred independently of the outer bay's flex layout. */
@@ -404,10 +405,10 @@ body {
 /* Desktop 3-column row: full-height city shafts and a tight center stage. */
 @media (min-width: 1280px) {
 	#battle-layout {
-		gap: 12px;
+		gap: 0;
 		justify-content: center;
 		align-items: center;
-		padding: 0 12px;
+		padding: 0;
 		overflow: visible;
 	}
 
