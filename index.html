@@ -24,6 +24,7 @@
 	--font-ui: "Segoe UI", "Trebuchet MS", Arial, sans-serif;
 	--font-mono: "Consolas", "SFMono-Regular", Menlo, monospace;
 	--espresso: #24140c;
+	--panel-width: clamp(280px, 22vw, 400px);
 }
 
 *, *::before, *::after {
@@ -117,7 +118,7 @@ body {
 	min-width: 0;
 	max-width: 100%;
 	max-height: 100%;
-	padding: var(--bezel);
+	padding: var(--bezel) var(--panel-width);
 	background:
 		linear-gradient(180deg, #a17d5e 0%, #8f6b4f 55%, #6e4f38 100%);
 	border: 1px solid #8f6b4f;
