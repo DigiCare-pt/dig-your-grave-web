@@ -317,70 +317,6 @@ body {
 	image-rendering: pixelated;
 }
 
-#status-brand {
-	position: absolute;
-	top: 6%;
-	left: 50%;
-	transform: translateX(-50%);
-	z-index: 3;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 6px;
-	width: max-content;
-	max-width: calc(100% - 32px);
-	padding: 12px 24px 13px;
-	text-align: center;
-	pointer-events: none;
-	border: 1px solid rgba(77, 113, 145, 0.8);
-	border-radius: 8px;
-	background: linear-gradient(180deg, rgba(13, 20, 29, 0.86), rgba(7, 11, 16, 0.76));
-	box-shadow:
-		inset 0 0 0 1px rgba(143, 180, 210, 0.12),
-		0 8px 26px rgba(0, 0, 0, 0.55),
-		0 0 26px rgba(255, 90, 42, 0.14);
-	backdrop-filter: blur(2px);
-}
-
-.status-brand-kicker {
-	display: inline-flex;
-	align-items: center;
-	gap: 7px;
-	font-family: var(--font-mono);
-	font-size: 9px;
-	letter-spacing: 0.2em;
-	text-transform: uppercase;
-	color: #ff9a6b;
-	text-shadow: 0 0 10px rgba(255, 90, 42, 0.45);
-}
-
-.alert-pip {
-	flex: 0 0 auto;
-	width: 6px;
-	height: 6px;
-	border-radius: 50%;
-	background: var(--alert-500);
-	box-shadow: 0 0 9px rgba(255, 90, 42, 0.9);
-	animation: alert-pulse 2.2s ease-in-out infinite;
-}
-
-.status-brand-title {
-	display: block;
-	font-size: clamp(16px, 2.4vw, 28px);
-	font-weight: 800;
-	letter-spacing: 0.07em;
-	line-height: 1.15;
-	text-transform: uppercase;
-	color: var(--text-main);
-	text-shadow: 0 0 14px rgba(143, 180, 210, 0.35), 0 2px 0 rgba(0, 0, 0, 0.65);
-}
-
-.status-brand-title em {
-	font-style: normal;
-	color: var(--amber-300);
-	text-shadow: 0 0 12px rgba(255, 90, 42, 0.45);
-}
-
 #status-progress, #status-notice {
 	display: none;
 }
@@ -492,14 +428,6 @@ body {
 	#battle-layout {
 		padding: 6px;
 	}
-
-	#status-brand {
-		padding: 9px 14px 10px;
-	}
-
-	.status-brand-title {
-		font-size: 15px;
-	}
 }
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
@@ -563,10 +491,6 @@ body {
 
 		<div id="status">
 			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
-			<div id="status-brand" aria-hidden="true">
-				<span class="status-brand-kicker"><span class="alert-pip"></span> Industrial descent protocol</span>
-				<span class="status-brand-title">BOMB RUN: <em>SURVIVE THE DESCENT</em></span>
-			</div>
 			<progress id="status-progress"></progress>
 			<div id="status-notice"></div>
 		</div>
