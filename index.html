@@ -437,7 +437,7 @@ body {
 	}).observe(title, { childList: true, characterData: true, subtree: true });
 }());
 
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":69980024,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":69981672,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 // The monitor housing controls the displayed canvas box; feed Godot the exact
 // buffer size so the engine never resizes or repositions the canvas itself.
@@ -450,9 +450,14 @@ const engine = new Engine(GODOT_CONFIG);
 	if (!canvas || !frame) {
 		return;
 	}
+	// Cap the backing-store scale so high-DPI screens do not quadruple WebGL fill
+	// rate; 1.5x still reads sharp behind the monitor housing overlay.
+	const MAX_DPR = 1.5;
+	let fitPending = false;
 	function fitCanvas() {
+		fitPending = false;
 		const rect = canvas.getBoundingClientRect();
-		const dpr = Math.min(window.devicePixelRatio || 1, 2);
+		const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
 		const width = Math.max(1, Math.round(rect.width * dpr));
 		const height = Math.max(1, Math.round(rect.height * dpr));
 		if (canvas.width !== width || canvas.height !== height) {
@@ -460,11 +465,20 @@ const engine = new Engine(GODOT_CONFIG);
 			canvas.height = height;
 		}
 	}
+	// ResizeObserver, resize and orientationchange often fire together; coalesce
+	// them into one measurement per animation frame to avoid resize thrash.
+	function scheduleFit() {
+		if (fitPending) {
+			return;
+		}
+		fitPending = true;
+		requestAnimationFrame(fitCanvas);
+	}
 	fitCanvas();
-	window.addEventListener('resize', fitCanvas);
-	window.addEventListener('orientationchange', fitCanvas);
+	window.addEventListener('resize', scheduleFit);
+	window.addEventListener('orientationchange', scheduleFit);
 	if (typeof ResizeObserver !== 'undefined') {
-		new ResizeObserver(fitCanvas).observe(frame);
+		new ResizeObserver(scheduleFit).observe(frame);
 	}
 }());
 
