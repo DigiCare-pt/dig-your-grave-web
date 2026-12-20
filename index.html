@@ -178,8 +178,7 @@ body {
 
 /* ---------------------------------------------------------------- city bays */
 /* Framed side-panel artwork. The outer .city-bay wrappers own all layout
- * sizing; the inner ad slot stays inset over the art, so hiding or collapsing
- * it cannot affect the framed layout. */
+ * sizing; legacy ad overlays are removed so the art stays clean. */
 .city-bay {
 	position: absolute;
 	top: 0;
@@ -223,88 +222,6 @@ body {
 .city-bay-right .panel-art {
 	object-fit: cover;
 	object-position: 100% 50%;
-}
-
-/* Inner 160x600 slot, centred independently of the outer bay's flex layout. */
-.ad-slot {
-	position: absolute;
-	top: 50%;
-	left: 50%;
-	transform: translate(-50%, -50%);
-	z-index: 1;
-	width: 160px;
-	height: 600px;
-	max-width: 100%;
-	max-height: 100%;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	overflow: hidden;
-	border-radius: 4px;
-}
-
-.ad-content {
-	position: relative;
-	width: 100%;
-	height: 100%;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	overflow: hidden;
-	border-radius: 4px;
-}
-
-.ad-fallback {
-	width: 100%;
-	height: 100%;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	gap: 8px;
-	padding: 16px 10px;
-	text-align: center;
-	font-family: var(--font-mono);
-	text-transform: uppercase;
-	letter-spacing: 0.14em;
-	color: var(--text-main);
-	text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.85);
-	background: transparent;
-	border: 1px dashed rgba(232, 241, 248, 0.32);
-}
-
-.ad-fallback[hidden] {
-	display: none;
-}
-
-.ad-fallback-kicker {
-	font-size: 9px;
-	letter-spacing: 0.2em;
-	color: var(--amber-300);
-}
-
-.ad-fallback-size {
-	font-size: 15px;
-	font-weight: 700;
-	letter-spacing: 0.18em;
-	color: var(--text-main);
-}
-
-.ad-fallback-status {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	font-size: 9px;
-	color: var(--text-dim);
-}
-
-.ad-fallback-status::before {
-	content: "";
-	width: 6px;
-	height: 6px;
-	border-radius: 50%;
-	background: var(--amber-500);
-	animation: alert-pulse 2.4s ease-in-out infinite;
 }
 
 /* ---------------------------------------------------------------- loading */
@@ -416,15 +333,6 @@ body {
 	box-shadow: 0 0 24px rgba(255, 90, 42, 0.16), inset 0 0 18px rgba(0, 0, 0, 0.55);
 }
 
-@keyframes alert-pulse {
-	0%, 100% {
-		opacity: 1;
-	}
-	50% {
-		opacity: 0.45;
-	}
-}
-
 /* ---------------------------------------------------------------- responsive */
 @media (max-width: 1279.98px) {
 	.city-bay,
@@ -483,22 +391,6 @@ body {
 			<main id="battle-layout">
 				<aside id="city-bay-left" class="city-bay city-bay-left" aria-label="Left city facade bay">
 					<img class="panel-art" src="./panel-left.jpg" alt="">
-					<div id="ad-slot-left" class="ad-slot is-empty" aria-label="Left advertisement slot">
-						<div class="ad-content" id="ad-left-content">
-							<!--
-								FUTURE AD TAG (160x600) — LEFT BAY
-								Drop the ad network's script or iframe into this container, e.g.:
-								<script async src="https://your-ad-network.example/tag.js"></script>
-								<div id="ad-left-creative" style="width:160px;height:600px;"></div>
-								The fallback below hides automatically once a real creative appears.
-							-->
-							<div class="ad-fallback" role="note">
-								<span class="ad-fallback-kicker">AD BAY // L-01</span>
-								<span class="ad-fallback-size">160 &times; 600</span>
-								<span class="ad-fallback-status">AD SLOT READY</span>
-							</div>
-						</div>
-					</div>
 				</aside>
 
 				<section id="game-stage" aria-label="Game viewport">
@@ -511,22 +403,6 @@ body {
 
 				<aside id="city-bay-right" class="city-bay city-bay-right" aria-label="Right city facade bay">
 					<img class="panel-art" src="./panel-right.jpg" alt="">
-					<div id="ad-slot-right" class="ad-slot is-empty" aria-label="Right advertisement slot">
-						<div class="ad-content" id="ad-right-content">
-							<!--
-								FUTURE AD TAG (160x600) — RIGHT BAY
-								Drop the ad network's script or iframe into this container, e.g.:
-								<script async src="https://your-ad-network.example/tag.js"></script>
-								<div id="ad-right-creative" style="width:160px;height:600px;"></div>
-								The fallback below hides automatically once a real creative appears.
-							-->
-							<div class="ad-fallback" role="note">
-								<span class="ad-fallback-kicker">AD BAY // R-01</span>
-								<span class="ad-fallback-size">160 &times; 600</span>
-								<span class="ad-fallback-status">AD SLOT READY</span>
-							</div>
-						</div>
-					</div>
 				</aside>
 			</main>
 		</div>
@@ -590,63 +466,6 @@ const engine = new Engine(GODOT_CONFIG);
 	if (typeof ResizeObserver !== 'undefined') {
 		new ResizeObserver(fitCanvas).observe(frame);
 	}
-}());
-
-(function () {
-	// These inner slots live inside the neutral .city-bay wrappers, so ad
-	// blockers can hide or collapse them without affecting the facade layout.
-	const slots = [
-		document.getElementById('ad-slot-left'),
-		document.getElementById('ad-slot-right'),
-	];
-	function isFilled(node) {
-		if (node.matches('img, iframe, video, canvas, ins, object, embed')) {
-			return true;
-		}
-		if (node.querySelector('img, iframe, video, canvas, ins, object, embed') !== null) {
-			return true;
-		}
-		if ((node.textContent || '').trim().length > 0) {
-			return true;
-		}
-		const background = window.getComputedStyle(node).backgroundImage;
-		return background && background !== 'none';
-	}
-	function refreshSlot(slot) {
-		if (!slot) {
-			return;
-		}
-		const content = slot.querySelector('.ad-content');
-		const fallback = slot.querySelector('.ad-fallback');
-		if (!content || !fallback) {
-			return;
-		}
-		const creatives = Array.from(content.children).filter((node) => node !== fallback
-			&& !['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE'].includes(node.tagName));
-		const filled = creatives.some(isFilled);
-		if (slot.classList.contains('is-filled') === filled) {
-			return;
-		}
-		fallback.hidden = filled;
-		slot.classList.toggle('is-empty', !filled);
-		slot.classList.toggle('is-filled', filled);
-	}
-	slots.forEach((slot) => {
-		if (!slot) {
-			return;
-		}
-		const content = slot.querySelector('.ad-content');
-		refreshSlot(slot);
-		if (content && typeof MutationObserver !== 'undefined') {
-			new MutationObserver(() => refreshSlot(slot)).observe(content, {
-				childList: true,
-				subtree: true,
-				attributes: true,
-				attributeFilter: ['style', 'class', 'hidden'],
-			});
-		}
-	});
-	window.addEventListener('load', () => slots.forEach(refreshSlot));
 }());
 
 (function () {
