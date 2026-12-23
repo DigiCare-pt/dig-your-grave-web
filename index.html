@@ -381,10 +381,160 @@ body {
 		padding: 6px;
 	}
 }
+
+/* ---------------------------------------------------------------- mobile block */
+#mobile-block {
+	display: none;
+}
+
+html.is-mobile-blocked body {
+	overflow: auto;
+	touch-action: auto;
+}
+
+html.is-mobile-blocked #app-shell,
+html.is-mobile-blocked #status {
+	display: none !important;
+}
+
+html.is-mobile-blocked #mobile-block {
+	position: fixed;
+	inset: 0;
+	z-index: 200;
+	min-height: 100vh;
+	min-height: 100dvh;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 24px;
+	overflow-y: auto;
+	background:
+		radial-gradient(ellipse at 50% 110%, rgba(255, 90, 42, 0.22), transparent 55%),
+		radial-gradient(ellipse at 50% -10%, rgba(77, 113, 145, 0.25), transparent 58%),
+		linear-gradient(180deg, #0d141d 0%, var(--slate-950) 100%);
+}
+
+html.is-mobile-blocked #mobile-block::before {
+	content: "";
+	position: fixed;
+	inset: 0;
+	pointer-events: none;
+	background:
+		repeating-linear-gradient(180deg, rgba(255, 228, 202, 0.025) 0 1px, transparent 1px 4px);
+}
+
+.mobile-block-card {
+	position: relative;
+	z-index: 1;
+	width: 100%;
+	max-width: 440px;
+	padding: 36px 28px 32px;
+	text-align: center;
+	background:
+		linear-gradient(180deg, rgba(15, 24, 35, 0.96) 0%, rgba(5, 9, 14, 0.98) 100%);
+	border: 1px solid rgba(255, 181, 46, 0.42);
+	border-radius: 10px;
+	box-shadow:
+		0 0 0 1px var(--steel-900),
+		0 20px 56px rgba(0, 0, 0, 0.7),
+		0 0 36px rgba(255, 90, 42, 0.16),
+		inset 0 1px 0 rgba(255, 214, 107, 0.12);
+	overflow: hidden;
+}
+
+.mobile-block-card::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 3px;
+	background: linear-gradient(90deg, var(--amber-300) 0%, var(--amber-500) 55%, var(--alert-500) 100%);
+}
+
+.mobile-block-eyebrow {
+	margin: 0 0 18px;
+	font-family: var(--font-mono);
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--amber-300);
+}
+
+.mobile-block-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 68px;
+	height: 68px;
+	margin: 0 auto 20px;
+	color: var(--amber-500);
+	background: rgba(255, 181, 46, 0.08);
+	border: 1px solid rgba(255, 181, 46, 0.35);
+	border-radius: 12px;
+	box-shadow: inset 0 0 18px rgba(255, 90, 42, 0.12);
+}
+
+.mobile-block-title {
+	margin: 0 0 12px;
+	font-family: var(--font-ui);
+	font-size: 28px;
+	font-weight: 800;
+	letter-spacing: 0.02em;
+	line-height: 1.15;
+	color: var(--text-main);
+}
+
+.mobile-block-body {
+	margin: 0;
+	font-family: var(--font-ui);
+	font-size: 15px;
+	line-height: 1.6;
+	color: var(--text-dim);
+}
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
+		<script>
+// Detect mobile/tablet browsers before body renders or Godot downloads anything.
+(function () {
+	function isMobileOrTablet() {
+		const nav = window.navigator || {};
+		const ua = nav.userAgent || '';
+		const maxTouch = Number(nav.maxTouchPoints) || 0;
+
+		if (nav.userAgentData && nav.userAgentData.mobile === true) {
+			return true;
+		}
+		if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|Tablet|Silk|Kindle|PlayBook/i.test(ua)) {
+			return true;
+		}
+		// iPadOS 13+ requests desktop sites as MacIntel with multi-touch support.
+		if ((nav.platform === 'MacIntel' || /Macintosh/i.test(ua)) && maxTouch > 1) {
+			return true;
+		}
+		// Touch-primary small/tablet devices (e.g. tablets in desktop-site mode),
+		// without blocking touchscreen desktop laptops or narrow desktop windows.
+		const hasTouch = maxTouch > 0 || ('ontouchstart' in window);
+		const mq = typeof window.matchMedia === 'function' ? window.matchMedia.bind(window) : null;
+		const coarsePointer = !!(mq && mq('(pointer: coarse)').matches);
+		const noHover = !!(mq && mq('(hover: none)').matches);
+		const scr = window.screen || {};
+		const minDim = Math.min(window.innerWidth || scr.width || 0, window.innerHeight || scr.height || 0);
+		if (hasTouch && coarsePointer && noHover && minDim > 0 && minDim <= 1024) {
+			return true;
+		}
+		return false;
+	}
+
+	window.__BOMB_PIT_MOBILE_BLOCKED__ = isMobileOrTablet();
+	if (window.__BOMB_PIT_MOBILE_BLOCKED__) {
+		document.documentElement.classList.add('is-mobile-blocked');
+	}
+}());
+		</script>
 	</head>
 	<body>
 		<div id="app-shell">
@@ -417,7 +567,21 @@ body {
 			<div id="status-notice"></div>
 		</div>
 
-		<script src="index.js"></script>
+		<section id="mobile-block" hidden role="alert" aria-live="polite" aria-labelledby="mobile-block-title">
+			<div class="mobile-block-card">
+				<p class="mobile-block-eyebrow">BOMB RUN // PC BROWSER REQUIRED</p>
+				<div class="mobile-block-icon" aria-hidden="true">
+					<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+						<rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+						<line x1="8" y1="21" x2="16" y2="21"></line>
+						<line x1="12" y1="17" x2="12" y2="21"></line>
+					</svg>
+				</div>
+				<h1 id="mobile-block-title" class="mobile-block-title">Desktop Only</h1>
+				<p class="mobile-block-body">This game is only playable on a PC browser for now. Please open it on a desktop or laptop to play.</p>
+			</div>
+		</section>
+
 		<script>
 // Keep the tab title branded after the engine applies the project name.
 (function () {
@@ -437,52 +601,73 @@ body {
 	}).observe(title, { childList: true, characterData: true, subtree: true });
 }());
 
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":35625420,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
-const GODOT_THREADS_ENABLED = false;
-// The monitor housing controls the displayed canvas box; feed Godot the exact
-// buffer size so the engine never resizes or repositions the canvas itself.
-GODOT_CONFIG.canvasResizePolicy = 0;
-const engine = new Engine(GODOT_CONFIG);
-
 (function () {
-	const canvas = document.getElementById('canvas');
-	const frame = document.getElementById('canvas-frame');
-	if (!canvas || !frame) {
+	if (window.__BOMB_PIT_MOBILE_BLOCKED__) {
+		const appShell = document.getElementById('app-shell');
+		const statusEl = document.getElementById('status');
+		const mobileBlock = document.getElementById('mobile-block');
+		if (appShell) {
+			appShell.remove();
+		}
+		if (statusEl) {
+			statusEl.remove();
+		}
+		if (mobileBlock) {
+			mobileBlock.removeAttribute('hidden');
+		}
 		return;
 	}
-	// Cap the backing-store scale so high-DPI screens do not quadruple WebGL fill
-	// rate; 1.5x still reads sharp behind the monitor housing overlay.
-	const MAX_DPR = 1.5;
-	let fitPending = false;
-	function fitCanvas() {
-		fitPending = false;
-		const rect = canvas.getBoundingClientRect();
-		const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
-		const width = Math.max(1, Math.round(rect.width * dpr));
-		const height = Math.max(1, Math.round(rect.height * dpr));
-		if (canvas.width !== width || canvas.height !== height) {
-			canvas.width = width;
-			canvas.height = height;
-		}
+
+	const mobileBlock = document.getElementById('mobile-block');
+	if (mobileBlock) {
+		mobileBlock.remove();
 	}
-	// ResizeObserver, resize and orientationchange often fire together; coalesce
-	// them into one measurement per animation frame to avoid resize thrash.
-	function scheduleFit() {
-		if (fitPending) {
+
+	const GODOT_URL = 'index.js';
+	const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":35625420,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+	const GODOT_THREADS_ENABLED = false;
+	// The monitor housing controls the displayed canvas box; feed Godot the exact
+	// buffer size so the engine never resizes or repositions the canvas itself.
+	GODOT_CONFIG.canvasResizePolicy = 0;
+
+	(function () {
+		const canvas = document.getElementById('canvas');
+		const frame = document.getElementById('canvas-frame');
+		if (!canvas || !frame) {
 			return;
 		}
-		fitPending = true;
-		requestAnimationFrame(fitCanvas);
-	}
-	fitCanvas();
-	window.addEventListener('resize', scheduleFit);
-	window.addEventListener('orientationchange', scheduleFit);
-	if (typeof ResizeObserver !== 'undefined') {
-		new ResizeObserver(scheduleFit).observe(frame);
-	}
-}());
+		// Cap the backing-store scale so high-DPI screens do not quadruple WebGL fill
+		// rate; 1.5x still reads sharp behind the monitor housing overlay.
+		const MAX_DPR = 1.5;
+		let fitPending = false;
+		function fitCanvas() {
+			fitPending = false;
+			const rect = canvas.getBoundingClientRect();
+			const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+			const width = Math.max(1, Math.round(rect.width * dpr));
+			const height = Math.max(1, Math.round(rect.height * dpr));
+			if (canvas.width !== width || canvas.height !== height) {
+				canvas.width = width;
+				canvas.height = height;
+			}
+		}
+		// ResizeObserver, resize and orientationchange often fire together; coalesce
+		// them into one measurement per animation frame to avoid resize thrash.
+		function scheduleFit() {
+			if (fitPending) {
+				return;
+			}
+			fitPending = true;
+			requestAnimationFrame(fitCanvas);
+		}
+		fitCanvas();
+		window.addEventListener('resize', scheduleFit);
+		window.addEventListener('orientationchange', scheduleFit);
+		if (typeof ResizeObserver !== 'undefined') {
+			new ResizeObserver(scheduleFit).observe(frame);
+		}
+	}());
 
-(function () {
 	const statusOverlay = document.getElementById('status');
 	const statusProgress = document.getElementById('status-progress');
 	const statusNotice = document.getElementById('status-notice');
@@ -542,57 +727,70 @@ const engine = new Engine(GODOT_CONFIG);
 		initializing = false;
 	}
 
-	const missing = Engine.getMissingFeatures({
-		threads: GODOT_THREADS_ENABLED,
-	});
+	function bootGodot() {
+		const engine = new Engine(GODOT_CONFIG);
+		const missing = Engine.getMissingFeatures({
+			threads: GODOT_THREADS_ENABLED,
+		});
 
-	if (missing.length !== 0) {
-		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
-			let serviceWorkerRegistrationPromise;
-			try {
-				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
-			} catch (err) {
-				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
-			}
-			// There's a chance that installing the service worker would fix the issue
-			Promise.race([
-				serviceWorkerRegistrationPromise.then((registration) => {
-					if (registration != null) {
-						return Promise.reject(new Error('Service worker already exists.'));
-					}
-					return registration;
-				}).then(() => engine.installServiceWorker()),
-				// For some reason, `getRegistration()` can stall
-				new Promise((resolve) => {
-					setTimeout(() => resolve(), 2000);
-				}),
-			]).then(() => {
-				// Reload if there was no error.
-				window.location.reload();
-			}).catch((err) => {
-				console.error('Error while registering service worker:', err);
-			});
-		} else {
-			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
-		}
-	} else {
-		setStatusMode('progress');
-		engine.startGame({
-			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
+		if (missing.length !== 0) {
+			if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+				let serviceWorkerRegistrationPromise;
+				try {
+					serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
+				} catch (err) {
+					serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
 				}
-			},
-		}).then(() => {
-			setStatusMode('hidden');
-		}, displayFailureNotice);
+				// There's a chance that installing the service worker would fix the issue
+				Promise.race([
+					serviceWorkerRegistrationPromise.then((registration) => {
+						if (registration != null) {
+							return Promise.reject(new Error('Service worker already exists.'));
+						}
+						return registration;
+					}).then(() => engine.installServiceWorker()),
+					// For some reason, `getRegistration()` can stall
+					new Promise((resolve) => {
+						setTimeout(() => resolve(), 2000);
+					}),
+				]).then(() => {
+					// Reload if there was no error.
+					window.location.reload();
+				}).catch((err) => {
+					console.error('Error while registering service worker:', err);
+				});
+			} else {
+				// Display the message as usual
+				const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+				displayFailureNotice(missingMsg + missing.join('\n'));
+			}
+		} else {
+			setStatusMode('progress');
+			engine.startGame({
+				'onProgress': function (current, total) {
+					if (current > 0 && total > 0) {
+						statusProgress.value = current;
+						statusProgress.max = total;
+					} else {
+						statusProgress.removeAttribute('value');
+						statusProgress.removeAttribute('max');
+					}
+				},
+			}).then(() => {
+				setStatusMode('hidden');
+			}, displayFailureNotice);
+		}
 	}
+
+	setStatusMode('progress');
+	const engineScript = document.createElement('script');
+	engineScript.src = GODOT_URL;
+	engineScript.async = false;
+	engineScript.onload = bootGodot;
+	engineScript.onerror = function () {
+		displayFailureNotice('Failed to load the game engine script.');
+	};
+	document.body.appendChild(engineScript);
 }());
 		</script>
 	</body>
