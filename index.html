@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>BOMB RUN: SURVIVE THE DESCENT</title>
+		<title>Dig Your Grave: Bomb Survival</title>
 		<style>
 :root {
 	--slate-950: #05090e;
@@ -569,7 +569,7 @@ html.is-mobile-blocked #mobile-block::before {
 
 		<section id="mobile-block" hidden role="alert" aria-live="polite" aria-labelledby="mobile-block-title">
 			<div class="mobile-block-card">
-				<p class="mobile-block-eyebrow">BOMB RUN // PC BROWSER REQUIRED</p>
+				<p class="mobile-block-eyebrow">DIG YOUR GRAVE // PC BROWSER REQUIRED</p>
 				<div class="mobile-block-icon" aria-hidden="true">
 					<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 						<rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
@@ -583,24 +583,6 @@ html.is-mobile-blocked #mobile-block::before {
 		</section>
 
 		<script>
-// Keep the tab title branded after the engine applies the project name.
-(function () {
-	const brandTitle = 'BOMB RUN: SURVIVE THE DESCENT';
-	const title = document.querySelector('title');
-	if (!title || typeof MutationObserver === 'undefined') {
-		return;
-	}
-	let syncing = false;
-	new MutationObserver(function () {
-		if (syncing || document.title === brandTitle) {
-			return;
-		}
-		syncing = true;
-		document.title = brandTitle;
-		syncing = false;
-	}).observe(title, { childList: true, characterData: true, subtree: true });
-}());
-
 (function () {
 	if (window.__BOMB_PIT_MOBILE_BLOCKED__) {
 		const appShell = document.getElementById('app-shell');
@@ -624,7 +606,7 @@ html.is-mobile-blocked #mobile-block::before {
 	}
 
 	const GODOT_URL = 'index.js';
-	const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":35625420,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+	const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":35625452,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 	const GODOT_THREADS_ENABLED = false;
 	// The monitor housing controls the displayed canvas box; feed Godot the exact
 	// buffer size so the engine never resizes or repositions the canvas itself.
