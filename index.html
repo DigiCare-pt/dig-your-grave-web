@@ -259,13 +259,14 @@ body {
 }
 
 #status-splash {
-	/* Cap at native 1152x864 with contain so widescreen viewports never upscale-blur or crop the art. */
+	/* Full-bleed cover framing with contrast hint to keep ink lines crisp while filling the viewport. */
 	width: 100%;
 	height: 100%;
-	max-width: 1152px;
-	max-height: 864px;
-	margin: auto;
-	object-fit: contain;
+	max-width: none;
+	max-height: none;
+	margin: 0;
+	object-fit: cover;
+	object-position: center;
 	image-rendering: -webkit-optimize-contrast;
 }
 
@@ -276,9 +277,10 @@ body {
 #status-splash.fullsize--true {
 	width: 100%;
 	height: 100%;
-	max-width: 1152px;
-	max-height: 864px;
-	object-fit: contain;
+	max-width: none;
+	max-height: none;
+	object-fit: cover;
+	object-position: center;
 }
 
 #status-splash.use-filter--false {
