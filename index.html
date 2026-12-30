@@ -569,7 +569,7 @@ html.is-mobile-blocked #mobile-block::before {
 
 				<section id="game-stage" aria-label="Game viewport">
 					<div id="canvas-frame">
-						<canvas id="canvas">
+						<canvas id="canvas" tabindex="0">
 							Your browser does not support the canvas tag.
 						</canvas>
 					</div>
@@ -631,7 +631,7 @@ html.is-mobile-blocked #mobile-block::before {
 	}
 
 	const GODOT_URL = 'index.js';
-	const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":40828148,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+	const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":41156564,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 	const GODOT_THREADS_ENABLED = false;
 	// The monitor housing controls the displayed canvas box; feed Godot the exact
 	// buffer size so the engine never resizes or repositions the canvas itself.
@@ -673,6 +673,32 @@ html.is-mobile-blocked #mobile-block::before {
 		if (typeof ResizeObserver !== 'undefined') {
 			new ResizeObserver(scheduleFit).observe(frame);
 		}
+		// Keep keyboard controls reliably focused in Safari/Firefox/iframes and avoid page scroll.
+		canvas.addEventListener('pointerdown', function () {
+			try {
+				canvas.focus({ preventScroll: true });
+			} catch (_err) {
+				canvas.focus();
+			}
+		});
+		canvas.addEventListener('keydown', function (evt) {
+			if (evt.code === 'Space' || evt.code === 'ArrowUp' || evt.code === 'ArrowDown' || evt.code === 'ArrowLeft' || evt.code === 'ArrowRight') {
+				evt.preventDefault();
+			}
+		});
+		canvas.addEventListener('webglcontextlost', function (evt) {
+			evt.preventDefault();
+			const notice = document.getElementById('status-notice');
+			const overlay = document.getElementById('status');
+			if (notice) {
+				notice.textContent = 'WebGL2 graphics context was lost. Please reload the page to continue.';
+				notice.style.display = 'block';
+			}
+			if (overlay) {
+				overlay.style.visibility = 'visible';
+				overlay.classList.remove('is-hiding');
+			}
+		}, false);
 	}());
 
 	const statusOverlay = document.getElementById('status');
