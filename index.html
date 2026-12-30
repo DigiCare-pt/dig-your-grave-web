@@ -631,7 +631,7 @@ html.is-mobile-blocked #mobile-block::before {
 	}
 
 	const GODOT_URL = 'index.js';
-	const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":40982948,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+	const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":40983828,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 	const GODOT_THREADS_ENABLED = false;
 	// The monitor housing controls the displayed canvas box; feed Godot the exact
 	// buffer size so the engine never resizes or repositions the canvas itself.
@@ -699,6 +699,102 @@ html.is-mobile-blocked #mobile-block::before {
 				overlay.classList.remove('is-hiding');
 			}
 		}, false);
+		// Shadow mutable WebGL2 states queried every frame by Emscripten's blitOffscreenFramebuffer
+		// so Firefox does not stall on synchronous GPU-process getParameter IPC round-trips.
+		const origGetContext = canvas.getContext.bind(canvas);
+		canvas.getContext = function (type, attrs) {
+			const gl = origGetContext(type, attrs);
+			if (!gl || (type !== 'webgl2' && type !== 'webgl') || gl.__bombPitStateCached) {
+				return gl;
+			}
+			gl.__bombPitStateCached = true;
+			let scissorTest = false;
+			let drawFbo = null;
+			let readFbo = null;
+			let colorMask = [true, true, true, true];
+			let currentProgram = null;
+			const origEnable = gl.enable.bind(gl);
+			const origDisable = gl.disable.bind(gl);
+			const origBindFbo = gl.bindFramebuffer.bind(gl);
+			const origDeleteFbo = gl.deleteFramebuffer.bind(gl);
+			const origColorMask = gl.colorMask.bind(gl);
+			const origUseProgram = gl.useProgram.bind(gl);
+			const origDeleteProgram = gl.deleteProgram.bind(gl);
+			const origGetParameter = gl.getParameter.bind(gl);
+			const origIsEnabled = gl.isEnabled.bind(gl);
+			gl.enable = function (cap) {
+				if (cap === 0x0C11) {
+					scissorTest = true;
+				}
+				return origEnable(cap);
+			};
+			gl.disable = function (cap) {
+				if (cap === 0x0C11) {
+					scissorTest = false;
+				}
+				return origDisable(cap);
+			};
+			gl.bindFramebuffer = function (target, fbo) {
+				if (target === 0x8D40) {
+					drawFbo = fbo || null;
+					readFbo = fbo || null;
+				} else if (target === 0x8CA9) {
+					drawFbo = fbo || null;
+				} else if (target === 0x8CA8) {
+					readFbo = fbo || null;
+				}
+				return origBindFbo(target, fbo);
+			};
+			gl.deleteFramebuffer = function (fbo) {
+				if (fbo) {
+					if (drawFbo === fbo) {
+						drawFbo = null;
+					}
+					if (readFbo === fbo) {
+						readFbo = null;
+					}
+				}
+				return origDeleteFbo(fbo);
+			};
+			gl.colorMask = function (r, g, b, a) {
+				colorMask = [!!r, !!g, !!b, !!a];
+				return origColorMask(r, g, b, a);
+			};
+			gl.useProgram = function (program) {
+				currentProgram = program || null;
+				return origUseProgram(program);
+			};
+			gl.deleteProgram = function (program) {
+				if (program && currentProgram === program) {
+					currentProgram = null;
+				}
+				return origDeleteProgram(program);
+			};
+			gl.isEnabled = function (cap) {
+				if (cap === 0x0C11) {
+					return scissorTest;
+				}
+				return origIsEnabled(cap);
+			};
+			gl.getParameter = function (pname) {
+				switch (pname) {
+					case 0x0C11: return scissorTest;
+					case 0x8CA6: return drawFbo;
+					case 0x8CA8: return readFbo;
+					case 0x0C23: return colorMask.slice();
+					case 0x8B8D: return currentProgram;
+					default: return origGetParameter(pname);
+				}
+			};
+			canvas.addEventListener('webglcontextrestored', function () {
+				scissorTest = false;
+				drawFbo = null;
+				readFbo = null;
+				colorMask = [true, true, true, true];
+				currentProgram = null;
+			}, false);
+			return gl;
+		};
 	}());
 
 	const statusOverlay = document.getElementById('status');
