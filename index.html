@@ -410,22 +410,27 @@ body {
 	}
 }
 
-/* ---------------------------------------------------------------- mobile block */
-#mobile-block {
+/* ---------------------------------------------------------------- mobile & browser blocks */
+#mobile-block,
+#firefox-block {
 	display: none;
 }
 
-html.is-mobile-blocked body {
+html.is-mobile-blocked body,
+html.is-firefox-blocked body {
 	overflow: auto;
 	touch-action: auto;
 }
 
 html.is-mobile-blocked #app-shell,
-html.is-mobile-blocked #status {
+html.is-mobile-blocked #status,
+html.is-firefox-blocked #app-shell,
+html.is-firefox-blocked #status {
 	display: none !important;
 }
 
-html.is-mobile-blocked #mobile-block {
+html.is-mobile-blocked #mobile-block,
+html.is-firefox-blocked #firefox-block {
 	position: fixed;
 	inset: 0;
 	z-index: 200;
@@ -442,7 +447,8 @@ html.is-mobile-blocked #mobile-block {
 		linear-gradient(180deg, #0d141d 0%, var(--slate-950) 100%);
 }
 
-html.is-mobile-blocked #mobile-block::before {
+html.is-mobile-blocked #mobile-block::before,
+html.is-firefox-blocked #firefox-block::before {
 	content: "";
 	position: fixed;
 	inset: 0;
@@ -521,6 +527,37 @@ html.is-mobile-blocked #mobile-block::before {
 	line-height: 1.6;
 	color: var(--text-dim);
 }
+
+.browser-rec-list {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px;
+	margin: 20px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.browser-rec-pill {
+	padding: 7px 14px;
+	font-family: var(--font-mono);
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.05em;
+	color: var(--amber-300);
+	background: rgba(255, 181, 46, 0.1);
+	border: 1px solid rgba(255, 181, 46, 0.36);
+	border-radius: 6px;
+}
+
+.browser-block-note {
+	margin: 16px 0 0;
+	font-family: var(--font-ui);
+	font-size: 13px;
+	line-height: 1.5;
+	color: var(--steel-300);
+	opacity: 0.85;
+}
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
@@ -557,9 +594,34 @@ html.is-mobile-blocked #mobile-block::before {
 		return false;
 	}
 
+	function isFirefoxBrowser() {
+		const nav = window.navigator || {};
+		const ua = nav.userAgent || '';
+		if (/Firefox\/|FxiOS\/|Seamonkey\//i.test(ua) && !/Chrome\/|Chromium\/|Edg\/|OPR\//i.test(ua)) {
+			return true;
+		}
+		if (typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('-moz-appearance', 'none')) {
+			return true;
+		}
+		return false;
+	}
+
+	function hasFirefoxBypass() {
+		try {
+			const params = new URLSearchParams(window.location.search || '');
+			const flag = (params.get('allow_firefox') || '').toLowerCase();
+			return flag === '1' || flag === 'true';
+		} catch (_err) {
+			return false;
+		}
+	}
+
 	window.__BOMB_PIT_MOBILE_BLOCKED__ = isMobileOrTablet();
+	window.__BOMB_PIT_FIREFOX_BLOCKED__ = !window.__BOMB_PIT_MOBILE_BLOCKED__ && isFirefoxBrowser() && !hasFirefoxBypass();
 	if (window.__BOMB_PIT_MOBILE_BLOCKED__) {
 		document.documentElement.classList.add('is-mobile-blocked');
+	} else if (window.__BOMB_PIT_FIREFOX_BLOCKED__) {
+		document.documentElement.classList.add('is-firefox-blocked');
 	}
 }());
 		</script>
@@ -611,12 +673,54 @@ html.is-mobile-blocked #mobile-block::before {
 			</div>
 		</section>
 
+		<section id="firefox-block" hidden role="alert" aria-live="polite" aria-labelledby="firefox-block-title">
+			<div class="mobile-block-card">
+				<p class="mobile-block-eyebrow">DIG YOUR GRAVE // BROWSER NOTICE</p>
+				<div class="mobile-block-icon" aria-hidden="true">
+					<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+						<line x1="12" y1="9" x2="12" y2="13"></line>
+						<line x1="12" y1="17" x2="12.01" y2="17"></line>
+					</svg>
+				</div>
+				<h1 id="firefox-block-title" class="mobile-block-title">Firefox Not Supported Yet</h1>
+				<p class="mobile-block-body">Dig Your Grave is currently disabled on Firefox due to WebGL2 performance issues. Please open the game in another desktop browser for now:</p>
+				<ul class="browser-rec-list" aria-label="Recommended browsers">
+					<li class="browser-rec-pill">Google Chrome</li>
+					<li class="browser-rec-pill">Microsoft Edge</li>
+					<li class="browser-rec-pill">Brave</li>
+				</ul>
+				<p class="browser-block-note">We&rsquo;re working on smoother Firefox support in a future update.</p>
+			</div>
+		</section>
+
 		<script>
 (function () {
 	if (window.__BOMB_PIT_MOBILE_BLOCKED__) {
 		const appShell = document.getElementById('app-shell');
 		const statusEl = document.getElementById('status');
 		const mobileBlock = document.getElementById('mobile-block');
+		const firefoxBlock = document.getElementById('firefox-block');
+		if (appShell) {
+			appShell.remove();
+		}
+		if (statusEl) {
+			statusEl.remove();
+		}
+		if (firefoxBlock) {
+			firefoxBlock.remove();
+		}
+		if (mobileBlock) {
+			mobileBlock.removeAttribute('hidden');
+		}
+		return;
+	}
+
+	if (window.__BOMB_PIT_FIREFOX_BLOCKED__) {
+		const appShell = document.getElementById('app-shell');
+		const statusEl = document.getElementById('status');
+		const mobileBlock = document.getElementById('mobile-block');
+		const firefoxBlock = document.getElementById('firefox-block');
 		if (appShell) {
 			appShell.remove();
 		}
@@ -624,7 +728,10 @@ html.is-mobile-blocked #mobile-block::before {
 			statusEl.remove();
 		}
 		if (mobileBlock) {
-			mobileBlock.removeAttribute('hidden');
+			mobileBlock.remove();
+		}
+		if (firefoxBlock) {
+			firefoxBlock.removeAttribute('hidden');
 		}
 		return;
 	}
@@ -633,9 +740,13 @@ html.is-mobile-blocked #mobile-block::before {
 	if (mobileBlock) {
 		mobileBlock.remove();
 	}
+	const firefoxBlock = document.getElementById('firefox-block');
+	if (firefoxBlock) {
+		firefoxBlock.remove();
+	}
 
 	const GODOT_URL = 'index.js';
-	const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":57367964,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+	const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":57368060,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 	const GODOT_THREADS_ENABLED = false;
 	// The monitor housing controls the displayed canvas box; feed Godot the exact
 	// buffer size so the engine never resizes or repositions the canvas itself.
