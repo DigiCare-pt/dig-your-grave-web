@@ -746,7 +746,7 @@ html.is-firefox-blocked #firefox-block::before {
 	}
 
 	const GODOT_URL = 'index.js';
-	const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":51592740,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+	const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":51592340,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 	const GODOT_THREADS_ENABLED = false;
 	// The monitor housing controls the displayed canvas box; feed Godot the exact
 	// buffer size so the engine never resizes or repositions the canvas itself.
@@ -916,6 +916,8 @@ html.is-firefox-blocked #firefox-block::before {
 	const statusProgress = document.getElementById('status-progress');
 	const statusLabel = document.getElementById('status-label');
 	const statusNotice = document.getElementById('status-notice');
+	const MIN_SPLASH_VISIBLE_MS = 800;
+	const STATUS_FADE_MS = 500;
 
 	function setStatusLabel(text) {
 		if (statusLabel) {
@@ -925,27 +927,39 @@ html.is-firefox-blocked #firefox-block::before {
 
 	let initializing = true;
 	let statusMode = '';
+	let statusShownAt = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+	let engineStarted = false;
+	let gameReady = false;
+	let gameProgressSeen = false;
+	let hideTimer = 0;
+
+	function hideStatusOverlay() {
+		if (statusMode === 'hidden' || statusMode === 'notice') {
+			return;
+		}
+		statusMode = 'hidden';
+		initializing = false;
+		statusOverlay.classList.add('is-hiding');
+		const removeOverlay = () => {
+			if (statusOverlay.parentNode) {
+				statusOverlay.remove();
+			}
+		};
+		statusOverlay.addEventListener('transitionend', function onEnd(evt) {
+			if (evt.target === statusOverlay && evt.propertyName === 'opacity') {
+				statusOverlay.removeEventListener('transitionend', onEnd);
+				removeOverlay();
+			}
+		});
+		setTimeout(removeOverlay, STATUS_FADE_MS + 150);
+	}
 
 	function setStatusMode(mode) {
 		if (statusMode === mode || !initializing) {
 			return;
 		}
 		if (mode === 'hidden') {
-			statusMode = mode;
-			initializing = false;
-			statusOverlay.classList.add('is-hiding');
-			const removeOverlay = () => {
-				if (statusOverlay.parentNode) {
-					statusOverlay.remove();
-				}
-			};
-			statusOverlay.addEventListener('transitionend', function onEnd(evt) {
-				if (evt.target === statusOverlay && evt.propertyName === 'opacity') {
-					statusOverlay.removeEventListener('transitionend', onEnd);
-					removeOverlay();
-				}
-			});
-			setTimeout(removeOverlay, 650);
+			hideStatusOverlay();
 			return;
 		}
 		statusOverlay.style.visibility = 'visible';
@@ -956,6 +970,55 @@ html.is-firefox-blocked #firefox-block::before {
 		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
 		statusMode = mode;
 	}
+
+	function setBootProgress(progress, label) {
+		if (statusMode === 'hidden' || statusMode === 'notice') {
+			return;
+		}
+		if (statusMode !== 'progress') {
+			setStatusMode('progress');
+		}
+		gameProgressSeen = true;
+		const fraction = Math.max(0, Math.min(1, Number(progress) || 0));
+		const pct = Math.min(100, Math.round(fraction * 100));
+		statusProgress.max = 100;
+		statusProgress.value = pct;
+		const text = (label === undefined || label === null) ? '' : String(label);
+		setStatusLabel(text ? (text + ' ' + pct + '%') : ('Warming shaders… ' + pct + '%'));
+	}
+
+	function finishBootWhenReady() {
+		if (!engineStarted || !gameReady || hideTimer) {
+			return;
+		}
+		const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+		const remaining = Math.max(0, MIN_SPLASH_VISIBLE_MS - (now - statusShownAt));
+		if (remaining <= 0) {
+			hideStatusOverlay();
+			return;
+		}
+		hideTimer = setTimeout(function () {
+			hideTimer = 0;
+			finishBootWhenReady();
+		}, remaining);
+	}
+
+	// main.gd drives shader warmup progress into this single boot splash overlay.
+	window.__bombPitBoot = {
+		progress: function (progress, label) {
+			setBootProgress(progress, label);
+		},
+		ready: function () {
+			if (statusMode === 'hidden' || statusMode === 'notice') {
+				return;
+			}
+			gameReady = true;
+			if (!gameProgressSeen) {
+				setBootProgress(1, 'Ready');
+			}
+			finishBootWhenReady();
+		},
+	};
 
 	function setStatusNotice(text) {
 		while (statusNotice.lastChild) {
@@ -1039,7 +1102,13 @@ html.is-firefox-blocked #firefox-block::before {
 					}
 				},
 			}).then(() => {
-				setStatusMode('hidden');
+				engineStarted = true;
+				if (!gameProgressSeen && !gameReady) {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+					setStatusLabel('Preparing pit…');
+				}
+				finishBootWhenReady();
 			}, displayFailureNotice);
 		}
 	}
